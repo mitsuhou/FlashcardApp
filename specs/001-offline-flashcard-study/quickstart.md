@@ -128,5 +128,19 @@ T016–T018 and T020–T023. Phase 2 (T006–T023) is complete.
 | JVM unit tests | 15/15 passed, 0 skipped. |
 | Instrumentation tests | `./gradlew :app:connectedDebugAndroidTest` succeeded on WayDroid x86_64, Android 13 (API 33). 23/23 passed, 0 skipped. |
 
+### Phase 3 v3.0 checkpoint
+
+**Verification passed on 2026-11-29.** T026 and the transition to Phase 4 await user approval.
+
+```sh
+./gradlew :app:assembleDebug :app:testDebugUnitTest :app:processReleaseMainManifest :app:connectedDebugAndroidTest --offline
+```
+
+| Check | Result |
+| --- | --- |
+| Build | The debug APK built and `processReleaseMainManifest` succeeded. |
+| JVM unit tests | 20/20 passed, 0 skipped. Five [ProfileViewModel tests](../../app/src/test/java/com/example/flashcardapp/ui/profile/ProfileViewModelTest.kt) cover loading, read retry and restoration, explicit selection after creation, retry of the same ID after a selection failure, rename feedback and one-survivor recovery. |
+| Instrumentation tests | 27/27 passed, 0 skipped on WayDroid x86_64, Android 13 (API 33). Four [Compose navigation tests](../../app/src/androidTest/java/com/example/flashcardapp/ui/profile/ProfileNavigationTest.kt) verify first-run creation and selection, retry into the saved profile, explicit choice after deleting the active profile, and Back leaving the foreground after a switch with the previous stack cleared. |
+
 Record later phase checkpoints here as they are verified. Final acceptance includes the
 offline demo results for SC-01–SC-06 with orientation, font scale, measurements and any defects.
