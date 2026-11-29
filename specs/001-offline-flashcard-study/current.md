@@ -1,21 +1,21 @@
 # FlashcardApp MVP status
 
-**2026-11-28 · Scope v3.0 · Phases 1 and 2 complete.** The tracker shows **23 of 39 tasks
-verified and approved**. The 16 remaining tasks are T024–T039 in Phases 3–6.
+**2026-11-29 · Scope v3.0 · Phase 3 in progress.** The tracker shows **24 of 39 tasks
+verified and approved**. The 15 remaining tasks are T025–T039 in Phases 3–6.
 [Implementation tasks](tasks.md)
 
-**Awaiting Supervisor and user approval of the UI-first plan before starting Phase 3.**
-The next task is **T024**, Profile UI only. T025 starts after the user approves that UI.
+The user approved **T024**, Profile UI. The next task is **T025**, Profile ViewModel and
+navigation to the Set List placeholder.
 
 | Phase | ID range | Total | Verified and approved | Pending |
 | --- | --- | ---: | ---: | --- |
 | 1 · Project setup and shared configuration | T001–T005 | 5 | 5 | None |
 | 2 · Database, repositories and shared foundations | T006–T023 | 18 | 18 | None |
-| 3 · Local Profiles & Navigation | T024–T026 | 3 | 0 | T024–T026 (3) |
+| 3 · Local Profiles & Navigation | T024–T026 | 3 | 1 | T025–T026 (2) |
 | 4 · Study Sets & Flashcards | T027–T033 | 7 | 0 | T027–T033 (7) |
 | 5 · Graded Study & Summary | T034–T037 | 4 | 0 | T034–T037 (4) |
 | 6 · Final Verification & Offline Demo | T038–T039 | 2 | 0 | T038–T039 (2) |
-| **Total** | **T001–T039** | **39** | **23** | **16** |
+| **Total** | **T001–T039** | **39** | **24** | **15** |
 
 ## Evidence and remaining work
 
@@ -29,3 +29,5 @@ The next task is **T024**, Profile UI only. T025 starts after the user approves 
   and 15/15 JVM and 23/23 instrumentation tests passed with 0 skipped on the device suite.
   The Supervisor and user approved all 12 reopened tasks.
   [Phase 2 v3.0 checkpoint](quickstart.md#phase-2-v30-checkpoint)
+- **T024:** Profile UI and themed previews compiled in the debug build. The JVM suite
+  passed 15/15 tests. The user approved the UI on 2026-11-29.

@@ -3,11 +3,15 @@ package com.example.flashcardapp
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory
 import androidx.lifecycle.viewmodel.CreationExtras
+import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import com.example.flashcardapp.ui.profile.ProfileViewModel
 
 object AppViewModelFactory {
     val Factory: ViewModelProvider.Factory = viewModelFactory {
-        // Screen initializers get their repositories from flashcardApplication().container.
+        initializer {
+            ProfileViewModel(flashcardApplication().container.profileRepository)
+        }
     }
 }
 
