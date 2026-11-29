@@ -34,6 +34,7 @@ Use the relevant pathways, codelabs and sample apps.
 
 - Write simple, beginner-friendly Kotlin.
 - The coding style should be stable between files.
+- Prefer sealed interface and enum if data class contains too many attributes.
 - Prefer explicit `if` / `else`, `when`, and clear local variable names. Avoid
   overusing `takeIf`, `takeUnless`, `let`, `run`, `apply`, `also`, `with`, and
   infix `to` for a `Pair`.

@@ -1,3 +1,25 @@
 <resources>
     <string name="app_name">FlashcardApp</string>
+    <string name="profiles_title">Profiles</string>
+    <string name="profile_loading">Loading profiles…</string>
+    <string name="profile_read_failed">Couldn’t load profiles. Try again.</string>
+    <string name="profile_retry">Retry</string>
+    <string name="profile_empty">Create a profile to save your study sets and progress on this device.</string>
+    <string name="profile_choose">Select a profile to open its study sets.</string>
+    <string name="profile_name">Profile name</string>
+    <string name="profile_active">Active profile</string>
+    <string name="profile_create">Create profile</string>
+    <string name="profile_select">Select</string>
+    <string name="profile_rename">Rename</string>
+    <string name="profile_save_name">Save name</string>
+    <string name="profile_delete">Delete</string>
+    <string name="profile_cancel">Cancel</string>
+    <string name="profile_delete_title">Delete profile?</string>
+    <string name="profile_delete_message">Deleting “%1$s” also removes its study sets, flashcards, and review history.</string>
+    <string name="profile_saving">Saving profile changes…</string>
+    <string name="profile_created">Profile created.</string>
+    <string name="profile_renamed">Profile renamed.</string>
+    <string name="profile_deleted">Profile deleted.</string>
+    <string name="profile_write_failed">Couldn’t save the profile change. Try again.</string>
+    <string name="profile_selection_failed">Couldn’t select the profile. Select it again to retry.</string>
 </resources>
