@@ -25,4 +25,14 @@
     <string name="set_list_title">Study sets</string>
     <string name="set_list_active_profile">Active profile: %1$s</string>
     <string name="set_list_manage_profiles">Manage profiles</string>
+    <string name="set_list_profile_label">Active profile</string>
+    <string name="set_list_create">Create set</string>
+    <string name="set_list_loading">Loading study sets…</string>
+    <string name="set_list_read_failed">Couldn’t load study sets.</string>
+    <string name="set_list_retry">Retry</string>
+    <string name="set_list_empty">No study sets yet.</string>
+    <plurals name="set_list_card_counts">
+        <item quantity="one">%1$d card, %2$d ready to study</item>
+        <item quantity="other">%1$d cards, %2$d ready to study</item>
+    </plurals>
 </resources>

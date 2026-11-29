@@ -130,7 +130,8 @@ T016–T018 and T020–T023. Phase 2 (T006–T023) is complete.
 
 ### Phase 3 v3.0 checkpoint
 
-**Verification passed on 2026-11-29.** T026 and the transition to Phase 4 await user approval.
+**Passed and approved on 2026-11-29.** The user approved T026, closed Phase 3 (T024–T026)
+and approved starting Phase 4 with T027.
 
 ```sh
 ./gradlew :app:assembleDebug :app:testDebugUnitTest :app:processReleaseMainManifest :app:connectedDebugAndroidTest --offline
