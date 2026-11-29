@@ -2,15 +2,23 @@ package com.example.flashcardapp
 
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory
+import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.CreationExtras
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import com.example.flashcardapp.ui.library.SetListViewModel
 import com.example.flashcardapp.ui.profile.ProfileViewModel
 
 object AppViewModelFactory {
     val Factory: ViewModelProvider.Factory = viewModelFactory {
         initializer {
             ProfileViewModel(flashcardApplication().container.profileRepository)
+        }
+        initializer {
+            SetListViewModel(
+                createSavedStateHandle(),
+                flashcardApplication().container.libraryRepository
+            )
         }
     }
 }

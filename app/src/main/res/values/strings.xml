@@ -23,8 +23,6 @@
     <string name="profile_write_failed">Couldn’t save the profile change. Try again.</string>
     <string name="profile_selection_failed">Couldn’t select the profile. Select it again to retry.</string>
     <string name="set_list_title">Study sets</string>
-    <string name="set_list_active_profile">Active profile: %1$s</string>
-    <string name="set_list_manage_profiles">Manage profiles</string>
     <string name="set_list_profile_label">Active profile</string>
     <string name="set_list_create">Create set</string>
     <string name="set_list_loading">Loading study sets…</string>

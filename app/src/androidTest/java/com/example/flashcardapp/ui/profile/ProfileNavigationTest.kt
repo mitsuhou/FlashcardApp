@@ -18,14 +18,19 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
 import androidx.room.Room
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.example.flashcardapp.R
+import com.example.flashcardapp.data.LibraryRepository
 import com.example.flashcardapp.data.ProfileRepository
 import com.example.flashcardapp.data.local.FlashcardDatabase
+import com.example.flashcardapp.ui.library.SetListViewModel
 import com.example.flashcardapp.ui.navigation.FlashcardNavHost
 import com.example.flashcardapp.ui.theme.FlashcardAppTheme
 import java.io.File
@@ -141,12 +146,11 @@ class ProfileNavigationTest {
         showNavHost()
         assertSetList("Minh", previousId)
 
-        text(R.string.set_list_manage_profiles).performClick()
+        text(R.string.set_list_profile_label).performClick()
         // Linh is the first row because Room orders the list by display name.
         composeTestRule.onAllNodesWithText(string(R.string.profile_select)).onFirst().performClick()
         assertSetList("Linh", nextId)
-        composeTestRule.onNodeWithText(string(R.string.set_list_active_profile, "Minh"))
-            .assertDoesNotExist()
+        composeTestRule.onNodeWithText("Minh").assertDoesNotExist()
 
         val activity = composeTestRule.activity
         composeTestRule.runOnIdle {
@@ -169,7 +173,7 @@ class ProfileNavigationTest {
         showNavHost()
         assertSetList("Linh", activeId)
 
-        text(R.string.set_list_manage_profiles).performClick()
+        text(R.string.set_list_profile_label).performClick()
         composeTestRule.onAllNodesWithText(string(R.string.profile_delete)).onFirst().performClick()
         composeTestRule.onNodeWithText(string(R.string.profile_delete_message, "Linh"))
             .assertIsDisplayed()
@@ -188,22 +192,34 @@ class ProfileNavigationTest {
     }
 
     private fun showNavHost(profileRepository: ProfileRepository = repository) {
-        val profileViewModel = ProfileViewModel(profileRepository)
-        viewModel = profileViewModel
+        val libraryRepository = LibraryRepository(database.libraryDao())
+        val testViewModelFactory = viewModelFactory {
+            initializer {
+                val profileViewModel = ProfileViewModel(profileRepository)
+                viewModel = profileViewModel
+                profileViewModel
+            }
+            initializer {
+                SetListViewModel(createSavedStateHandle(), libraryRepository)
+            }
+        }
         composeTestRule.setContent {
             val controller = rememberNavController()
             navController = controller
             FlashcardAppTheme {
-                FlashcardNavHost(profileViewModel = profileViewModel, navController = controller)
+                FlashcardNavHost(
+                    navController = controller,
+                    viewModelFactory = testViewModelFactory
+                )
             }
         }
     }
 
     private fun assertSetList(name: String, profileId: Long) {
-        val activeProfile = string(R.string.set_list_active_profile, name)
-        waitForText(activeProfile)
+        waitForText(string(R.string.set_list_empty))
         text(R.string.set_list_title).assertIsDisplayed()
-        composeTestRule.onNodeWithText(activeProfile).assertIsDisplayed()
+        text(R.string.set_list_profile_label).assertIsDisplayed()
+        composeTestRule.onNodeWithText(name).assertIsDisplayed()
         composeTestRule.runOnIdle {
             assertEquals(profileId, navController.currentBackStackEntry?.arguments?.getLong("profileId"))
         }
