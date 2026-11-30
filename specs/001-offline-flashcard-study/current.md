@@ -1,21 +1,21 @@
 # FlashcardApp MVP status
 
-**2026-11-29 · Scope v3.0 · Phase 4 in progress.** The tracker shows **27 of 39 tasks
-verified and approved**. The 12 remaining tasks are T028–T039 in Phases 4–6.
+**2026-11-29 · Scope v3.0 · Phase 4 in progress.** The tracker shows **28 of 39 tasks
+verified and approved**. The 11 remaining tasks are T029–T039 in Phases 4–6.
 [Implementation tasks](tasks.md)
 
-The user approved **T027**, Set List UI and themed previews. **T028**, the live Set List
-route and ViewModel, is implemented and awaits user approval.
+The user approved **T028**, the live Set List route and ViewModel. **T029**, Set Detail UI
+and themed previews, is implemented and awaits user approval.
 
 | Phase | ID range | Total | Verified and approved | Pending |
 | --- | --- | ---: | ---: | --- |
 | 1 · Project setup and shared configuration | T001–T005 | 5 | 5 | None |
 | 2 · Database, repositories and shared foundations | T006–T023 | 18 | 18 | None |
 | 3 · Local Profiles & Navigation | T024–T026 | 3 | 3 | None |
-| 4 · Study Sets & Flashcards | T027–T033 | 7 | 1 | T028–T033 (6) |
+| 4 · Study Sets & Flashcards | T027–T033 | 7 | 2 | T029–T033 (5) |
 | 5 · Graded Study & Summary | T034–T037 | 4 | 0 | T034–T037 (4) |
 | 6 · Final Verification & Offline Demo | T038–T039 | 2 | 0 | T038–T039 (2) |
-| **Total** | **T001–T039** | **39** | **27** | **12** |
+| **Total** | **T001–T039** | **39** | **28** | **11** |
 
 ## Evidence and remaining work
 
@@ -41,4 +41,12 @@ route and ViewModel, is implemented and awaits user approval.
 - **T028:** The debug build succeeded. All 20 JVM tests passed locally and all 27
   instrumentation tests passed on WayDroid Android 13 (API 33), with 0 skipped. The existing
   Profile navigation tests now exercise the live empty Set List and profile switch isolation.
+  The user approved the single ViewModel factory and live Set List on 2026-11-29.
   Populated Set List and local-day rollover Compose coverage are scheduled for T033.
+- **T029:** The debug build succeeded. All 20 JVM tests and 27 instrumentation tests passed,
+  with 0 skipped. On WayDroid Android 13 (API 33), the populated preview showed the saved
+  review date, the empty and zero-eligible previews explained study availability, and the
+  set actions menu opened a named delete confirmation that could be canceled.
+  After adding Start review, the debug build and both suites passed again. Android Studio
+  rendered the 130% portrait and landscape previews with all action labels visible. The
+  rendered button text contrast ranged from 5.87:1 to 11.09:1 across enabled and disabled states.

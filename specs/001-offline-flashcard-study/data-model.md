@@ -25,8 +25,9 @@ erDiagram
 ```
 
 Cards inherit owner through their set. Logs inherit owner and set through their card.
-StudySet has only the four fields above. A study session is in-memory state with a UUID and
-originating profile and set IDs. Its committed ratings persist in ReviewLog.
+StudySet has only the four fields above. A study session keeps its mode, UUID and originating
+profile and set IDs in memory. Start study persists committed ratings in ReviewLog. Start
+review keeps ratings in session memory and leaves the Room schema and data intact.
 
 ### Validation and mutations
 
@@ -38,7 +39,7 @@ originating profile and set IDs. Its committed ratings persist in ReviewLog.
   Duplicate names and card text are allowed. Validate in the editor and at the repository
   boundary. Invalid input leaves the stored record intact.
 - Set metadata edits update name and description only. Card text edits update its faces only.
-  Grading updates `Flashcard.stage` (0–6) and `Flashcard.dueDay`. The transaction records
+  Start study grading updates `Flashcard.stage` (0–6) and `Flashcard.dueDay`. The transaction records
   a valid `ReviewLog.grade` and `ReviewLog.reviewedAt`.
 - Confirm profile, set and card deletions before writing. Room cascades through owned
   descendants and preserves unrelated records. Verify parent ownership and check affected
@@ -81,6 +82,8 @@ DAO uses an epoch day. Other grade inputs include the rating and the actual grad
 | --- | --- | --- |
 | `observeReviewCounts` and `getEligibleCardIds` | profileId, setId, local day | Use the same eligibility predicate as the library's counts. Read only the target set under its owner. |
 | `getEligibleCard` and its DAO lookup | profileId, setId, cardId, with local day for eligibility | Match the parent set and owner, and skip a deleted or ineligible card. |
+| `getAllCardIds(profileId, setId)` on both layers | profileId, setId | For Start review, snapshot every card ID in the owned set in `createdAt`, `id` order. Include future cards without a `dueDay` filter. |
+| `getCard(profileId, setId, cardId)` | profileId, setId, cardId | Give Start review a repository read backed by the existing DAO lookup. Match the owner and set without a `dueDay` filter. Skip unavailable cards. |
 | `submitGrade` and DAO `hasGrade`, `insertGrade` and `updateSchedule` | profileId and setId, plus sessionId, cardId, grade/date inputs as applicable | Verify the card belongs to the originating set and owner before checking the existing grade, inserting a log or updating its schedule. |
 | `getSessionCounts(profileId: Long, setId: Long, sessionId: String)` on both layers | profileId, setId, sessionId | Join logs through cards and sets, filtering by all three values. An unrelated set, profile or session contributes no counts. |
 
@@ -91,23 +94,28 @@ recheck the selected set on Start study.
 
 ## Queue and grade transaction
 
-1. Snapshot eligible card IDs for the selected set at start. A null dueDay means new. A
+1. For Start study, snapshot eligible card IDs for the selected set. A null dueDay means new. A
    reviewed card is eligible when dueDay is on or before the local day. Order reviewed cards
-   by dueDay then ID, followed by new cards by createdAt then ID. Leave an empty start on
-   Set Detail. Recheck availability when presenting each card. Preserve original queue
-   positions when skipping. Later arrivals wait for another session.
-2. Keep the UUID, profile ID, set ID, frozen IDs, index, face and reveal state in the study
-   ViewModel across rotation. Start each card on Front. After the first reveal this card can
-   be rated even if flipped back. A profile switch discards the session.
-3. On a rating tap, enter saving state and disable both ratings, Exit and system Back.
+   by dueDay then ID, followed by new cards by createdAt then ID. For Start review, snapshot
+   all card IDs in `createdAt`, `id` order. In both modes, an empty start stays on Set Detail.
+   Recheck card availability at presentation, preserve skipped slots and defer later arrivals.
+2. Keep the mode, UUID, profile ID, set ID, frozen IDs, index, face and reveal state in the
+   study ViewModel across rotation. Start each card on Front. After the first reveal this
+   card can be rated even if flipped back. A profile switch discards the session.
+3. On a Start study rating tap, enter saving state and disable both ratings, Exit and system Back.
    In one DAO transaction check membership in the originating profile and set. If a
    (sessionId, cardId) log already exists, preserve that log and schedule. For a new grade,
    recheck eligibility, compute the next date from the actual local review day, insert the
    log and update exactly one card. Failures or a zero-row update roll back both writes.
 4. Restore navigation when the write completes. Advance once after commit. On failure retain
    the revealed card for retry. Read committed totals with `getSessionCounts` using the
-   original scope. Early exit leaves committed data in place. On process restart, a fresh
-   queue uses current eligibility.
+   original scope. Early exit leaves committed data in place. A fresh Start study queue uses
+   current eligibility after process restart.
+5. For Start review, count each accepted rating once in memory and advance. Use these totals
+   directly in the shared Review Summary, including after confirmed early exit. Room stays
+   read-only, preserving all ReviewLog rows and `stage` and `dueDay` values. The existing
+   `submitGrade` path and approved Phase 2 tests remain unchanged. Done returns to the
+   originating Set Detail for either mode.
 
 ## Verification
 
@@ -117,3 +125,4 @@ recheck the selected set on Start study.
 | Edit text and delete a card, set or profile in separate fixtures, then reopen. | Edits preserve schedules and history. Deletion affects only the selected descendants. | FR-04, FR-05, BR-03, BR-05–BR-07 |
 | Seed multiple sets, two profiles, date ties, future cards and a forgotten card. | Counts and queues reflect only the target set. Study lookups, grades and summary counts exclude foreign sets and profiles. | FR-08–FR-11, BR-10–BR-13 |
 | Fail after the log insert, retry, submit competing ratings and reopen. | Both writes roll back on failure. A successful rating stays unique and changes eligibility. | FR-09, FR-12, NFR-02, NFR-08 |
+| Start review with a future card and compare Room data before and after rating it. | The card appears in `createdAt`, `id` order. Summary reflects session ratings and all ReviewLog rows and schedules remain intact. | FR-08, FR-09, FR-11, T037 |

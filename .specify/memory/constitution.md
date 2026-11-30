@@ -1,5 +1,9 @@
 <!--
 Sync Impact Report
+3.0.0 → 3.1.0 on 2026-11-29 (MINOR). The approved Start review action reuses
+the study and summary screens for a read-only session in one set. Updated principles V and VI
+and Three-Week Delivery Scope. Updated the affected product, UI and feature documents.
+
 2.0.0 → 3.0.0 on 2026-11-28 (MAJOR). The v1 release is reduced to profile selection,
 set and card management, and graded study of one set with a review summary.
 Modified principles: I (offline flow), IV (set-scoped ownership), V (pre-release
@@ -61,7 +65,8 @@ reset on development installations to four tables: Profile, StudySet, Flashcard 
 That reset requires no migration from the former schema. Schema changes affecting released user
 data MUST provide a migration that preserves it.
 
-A submitted grade MUST update the schedule and append the review log in one transaction.
+A grade submitted through Start study MUST update the schedule and append the review log
+in one transaction.
 The data layer MUST enforce at most one grade per session and card across retries and concurrent
 taps. The screen MUST advance only after commit and keep the current card available for retry
 on failure. While saving, the UI MUST disable both ratings, Exit and system Back.
@@ -71,10 +76,12 @@ Navigation MUST be available again after success or failure. Ending a session MU
 
 Scheduling, eligibility and session-summary calculations MUST be testable as ordinary Kotlin
 without Android, Compose or Room. Pass the local review date explicitly so tests can
-reproduce date boundaries. Graded Study MUST select only new or due cards from the chosen set
-and accept a learner's Remembered or Forgot rating only after answer reveal. An empty eligible
-queue MUST leave the learner on Set Detail. Summaries MUST count committed ratings only. After
-process restart a fresh queue is sufficient.
+reproduce date boundaries. Start study MUST select only new, due or overdue cards from the
+chosen set and summarize committed ratings. Start review MUST use all cards in that set in
+`createdAt`, `id` order and keep ratings in session memory. Room remains read-only during
+Start review, preserving review logs and schedules. Both modes MUST gate Remembered and Forgot
+on answer reveal and keep the learner on Set Detail for an empty queue. After process restart
+a fresh queue is sufficient.
 
 ### VII. Minimal dependencies and architecture
 
@@ -99,16 +106,17 @@ tasks and acceptance checks before implementing the affected work.
 
 The solo developer MUST deliver one offline flow for v1. Profile Selection/Management opens the
 selected profile's Set List. From Set Detail the learner can manage sets and two-sided text cards
-using a shared Set/Card Editor or start Graded Study of that set. Review Summary returns to the
-originating Set Detail. These are the six screen types in scope.
+using a shared Set/Card Editor or choose Start study or Start review. Both actions reuse
+Graded Study and Review Summary, which returns to the originating Set Detail. These are the
+six screen types in scope.
 
 - **Week 1.** Establish the revised storage baseline and connect profiles and set/card management.
 - **Week 2.** Complete set-scoped Graded Study and Review Summary.
 - **Week 3.** Verify the offline journey, fix defects and prepare the course demo and report.
 
-P1 acceptance takes priority throughout. Groups and set moves, Free Study and flippable previews,
-a separate Home screen and profile-wide review are outside v1. Documented P2/P3 extensions are
-deferred beyond v1. Online accounts, authentication, cloud sync, backend APIs, public sharing,
+P1 acceptance takes priority throughout. Groups and set moves, separate Free Study screens,
+flippable previews, a separate Home screen and profile-wide review are outside v1. Documented
+P2/P3 extensions are deferred beyond v1. Online accounts, authentication, cloud sync, backend APIs, public sharing,
 collaboration, AI generation, push reminders and CSV import/export remain outside v1.
 
 ## Verification
@@ -139,4 +147,4 @@ the amendment date and version and bring affected specifications, plans, tasks a
 checks into agreement. Use a MAJOR increment for incompatible changes to principles, MINOR for
 new principles or materially expanded guidance, and PATCH for wording-only corrections.
 
-**Version**: 3.0.0 | **Ratified**: 2026-11-21 | **Last Amended**: 2026-11-28
+**Version**: 3.1.0 | **Ratified**: 2026-11-21 | **Last Amended**: 2026-11-29

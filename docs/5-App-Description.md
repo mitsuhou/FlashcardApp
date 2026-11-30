@@ -11,6 +11,7 @@ flowchart TD
     L -->|New set| E[Set / Card Editor]
     D -->|Edit set or manage cards| E
     D -->|Start study| R[Graded Study]
+    D -->|Start review| R
     R -->|Completed or confirmed early exit| S[Review Summary]
     S -->|Done| D
 ```
@@ -18,7 +19,7 @@ flowchart TD
 After an explicit profile selection or restoration of a valid saved profile, open Set List.
 Set List offers the profile control for selection and management. Switching profiles opens
 the new Set List with a fresh back stack. The shared editor returns to its parent after save
-or confirmed discard. Set Detail is the entry point for Graded Study.
+or confirmed discard. Both Set Detail study actions open Graded Study and lead to Review Summary.
 
 ## 2. Screen inventory
 
@@ -26,10 +27,10 @@ or confirmed discard. Set Detail is the entry point for Graded Study.
 | --- | --- | --- | --- |
 | UI-01 | Profile Selection/Management | List local profiles with an active marker. Create, rename, select and confirm deletion. Show creation when no profiles exist and retry when selection restoration fails. | FR-01, FR-02, FR-12 |
 | UI-03 | Set List | Show the active profile, owned sets in stable order, total and eligible card counts for each, a profile control and Create set. Tap a set to open its detail. | FR-02, FR-04, FR-10 |
-| UI-06 | Set Detail | Show set name, optional description, total and eligible counts, and a list of editable card rows. Show the next date for each reviewed card. Offer Add card, Start study, Edit set and confirmed deletion. | FR-04, FR-05, FR-08–FR-10 |
+| UI-06 | Set Detail | Show set name, optional description, total and eligible counts, and editable card rows with saved next dates. Offer Add card, Start study, Start review, Edit set and confirmed deletion. Enable Start review when the set has at least one card. | FR-04, FR-05, FR-08–FR-10 |
 | UI-05 | Set/Card Editor | Share one screen for set name and optional description or card front and back text. Provide labeled inputs, inline validation, Save and Cancel. Confirm deletion of an existing card. | FR-04, FR-05, FR-12 |
-| UI-09 | Graded Study | Show one card, Front/Back and Flip, original queue position and committed-review count. Enable Remembered/Forgot after reveal. Show saving feedback, retry and an exit confirmation when applicable. | FR-08, FR-09, FR-12 |
-| UI-10 | Review Summary | Show reviewed, remembered, forgot and recall percentage when defined. Done returns to the originating Set Detail. | FR-11, FR-12 |
+| UI-09 | Graded Study | Both modes show one card, Front/Back, Flip, original queue position and rated count. Enable Remembered/Forgot after reveal. Show saving and retry for Start study and exit confirmation when applicable. | FR-08, FR-09, FR-12 |
+| UI-10 | Review Summary | Show reviewed, remembered, forgot and recall percentage when defined. Start study uses committed grades. Start review uses session memory. Done returns to the originating Set Detail. | FR-11, FR-12 |
 
 UI-01 includes former UI-11 profile management. UI-05 includes former UI-07 card editing.
 UI-02, UI-04 and UI-08 are retired. Retained identifiers preserve references to the earlier
@@ -49,8 +50,10 @@ screen inventory.
 
 ### Graded Study and recovery
 
-- Refresh counts using the current local day on foreground return and at study start. With
-  no eligible cards, keep Set Detail visible and explain the empty queue.
+- Refresh eligibility on foreground return and at Start study. Start study uses new, due and
+  overdue cards and saves each grade and schedule. Start review uses all set cards in
+  `createdAt`, `id` order and keeps ratings in memory. Room stays read-only during Start review.
+  An empty queue leaves Set Detail visible with an explanation.
 - Flip only in Graded Study. Use a labeled control and allow long card text to scroll.
   Disable both ratings, Exit and system Back during saving. Restore navigation afterward.
   On error keep the revealed card available for retry.

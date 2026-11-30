@@ -28,16 +28,21 @@ Version 3.0 — business rules for the solo MVP. Requirement IDs refer to the
 
 ```mermaid
 flowchart TD
-    A[Open Set Detail] --> B[Load new and due cards in this set]
+    A[Open Set Detail] -->|Start study| B[Load new and due cards in this set]
+    A -->|Start review| J[Load all cards in this set]
     B --> C{Queue empty?}
+    J --> C
     C -->|Yes| D[Stay on Set Detail and explain availability]
     C -->|No| E[Show front]
     E --> F[Reveal answer]
     F --> G[Rate Remembered or Forgot]
-    G --> H[Commit grade and schedule]
+    G -->|Start study| H[Commit grade and schedule]
+    G -->|Start review| K[Count rating in memory]
     H -->|Failure| F
     H -->|More eligible cards| E
     H -->|Completed| I[Review Summary]
+    K -->|More cards| E
+    K -->|Completed| I
     I -->|Done| A
 ```
 
@@ -47,30 +52,33 @@ Former Free Study behavior (FR-07).
 
 ### BR-10 — Graded Study queue (FR-08, FR-10)
 
-- Start from the selected profile's Set Detail and scope the session to that set. A card is
-  eligible when `dueDay == null || dueDay <= today`, using the device's local calendar day.
+- Scope both actions to the selected profile and set. For Start study, a card is eligible
+  when `dueDay == null || dueDay <= today`, using the device's local calendar day.
   A null date marks a new card. Reviewed cards with an earlier date are overdue.
 - Capture an ordered snapshot of eligible IDs when study begins. Put reviewed cards due today
   or earlier first, ordered by due date then ID. Put new cards after them, ordered by creation
   time then ID. Include each card at most once.
-- New arrivals wait for a later session. Skip cards that become unavailable or ineligible,
-  keeping their original position in the snapshot. For example, if card 2 of 3 is skipped, the
-  next card still shows 3 of 3. Skips add no ratings.
+- Enable Start review when `cardCount > 0`. Snapshot all cards in the set, including future
+  cards, in `createdAt`, `id` order. Check profile and set membership on each card read.
+- New arrivals wait for a later session. Skip unavailable cards in both modes and recheck
+  eligibility in Start study. Preserve original positions. Skips add no ratings.
 - Refresh Set List and Set Detail counts on data changes and on foreground return when the local
-  day changes. Recheck eligibility at study start. With an empty queue, stay on Set Detail and
-  show why study is unavailable. Offer Add card if the set is empty.
+  day changes. Recheck eligibility at Start study. With an empty queue for either mode,
+  stay on Set Detail and explain availability. Offer Add card if the set is empty.
 
 ### BR-11 — Recall and atomic grading (FR-08, FR-09)
 
 - Start each card on the front. The learner can flip repeatedly. Enable Remembered and Forgot
   after the first answer reveal for that card, including if the learner flips back to the front.
-- When the learner taps a rating, disable both ratings, Exit and system Back during the save.
+- In Start study, disable both ratings, Exit and system Back while a rating saves.
   At commit, verify the originating profile and set. For a new submission, recheck eligibility.
 - Insert one ReviewLog and update the schedule in one Room transaction. The (sessionId, cardId)
   key leaves the first committed log and schedule intact when a submission repeats or competes
   with another. Advance once only after commit. A failed transaction leaves the revealed card
   available for retry and leaves its schedule and history intact. Restore navigation after
   success or failure.
+- In Start review, count each accepted Remembered or Forgot rating in session memory and
+  advance once. Room stays read-only. ReviewLog, `stage` and `dueDay` stay as saved.
 
 ### BR-12 — Date scheduling (FR-09)
 
@@ -96,13 +104,14 @@ stage-0 card has a due date, so it is eligible again tomorrow.
 
 ### BR-13 — Interruption and summary (FR-11, FR-12)
 
-- While idle, Exit or Back asks for confirmation if ungraded cards remain. Cancel keeps the
-  current session. Confirming exit keeps committed grades and goes to Review Summary.
+- While idle, Exit or Back asks for confirmation if unrated cards remain. Cancel keeps the
+  current session. Confirming exit opens Review Summary with the ratings recorded so far.
 - Retain the queue, position, visible face and reveal state on rotation. After process death,
-  a later session may use a fresh queue. Only committed grades affect that queue.
+  a later session may use a fresh queue. Start review ratings expire with the in-memory session.
 - At completion or confirmed early exit, show reviewed, remembered and forgot counts from
-  committed grades. Reviewed equals remembered plus forgot. Recall rate is remembered divided
-  by reviewed, rounded to a whole percentage. Omit the rate when reviewed is zero.
+  committed grades for Start study or session memory for Start review. Reviewed equals
+  remembered plus forgot. Recall rate is remembered divided by reviewed, rounded to a whole
+  percentage. Omit the rate when reviewed is zero.
 - Done returns to the originating Set Detail. Outstanding ungraded cards keep their saved
   eligibility and their schedules are untouched.
 
@@ -118,5 +127,6 @@ Deferred beyond v1.
 
 1. Launch offline and select or restore a profile. Its Set List opens directly.
 2. Create or open a set and manage its metadata and text cards through Set/Card Editor.
-3. From Set Detail, start Graded Study, reveal and rate cards, and view Review Summary.
+3. From Set Detail, choose Start study for eligible cards or Start review for all cards in the
+   set. Reveal and rate cards in Graded Study, then view Review Summary.
 4. Select Done to return to the set. Use the profile control on Set List to switch or manage profiles.

@@ -54,9 +54,10 @@ card counts. Open Set Detail when a row is tapped. An empty list has a Create se
 
 Show Back, the set name, optional description and total and eligible counts. Use a simple
 list of cards with front-text labels and saved next review dates for reviewed cards.
-Open the card editor from a row. Offer Add card and the single Start study action.
-Keep the learner on Set Detail with a clear message if the queue is empty. Offer Add card
-when the set itself is empty.
+Open the card editor from a row. Offer Add card, Start study for new, due and overdue cards,
+and Start review for all cards in the set. Enable Start review whenever `cardCount > 0`,
+including when zero cards are eligible for Start study. Keep the learner on Set Detail with
+a clear message for an empty queue and offer Add card when the set is empty.
 
 The set overflow offers Edit set and Delete set, with dismissal. Confirm deletion and explain
 that the set, its cards and their review history will be removed.
@@ -70,20 +71,22 @@ changes. For an existing card, provide Delete with confirmation.
 
 ## 7. Graded Study (UI-09)
 
-- Show one large card, a Front or Back label, an explicit Flip action, the original position
-  in the queue and a committed-review count. Wrap and scroll long content inside the card.
+- Both modes show one large card, a Front or Back label, an explicit Flip action, the original
+  queue position and a rated count. Wrap and scroll long content inside the card.
 - Keep Remembered and Forgot visible with text and a check or cross. Enable them after the
   answer has been revealed for the current card. Each next card starts on Front.
 - In portrait keep the rating controls under the card. In landscape place Forgot, the
   position indicator and Remembered beneath the card, with enough space for text scaling.
-- Show saving feedback and disable both ratings, Exit and system Back during the write.
+- For Start study, show saving feedback and disable both ratings, Exit and Back during the write.
   On success advance once. On failure keep the revealed card and offer retry. Restore
-  navigation after either outcome. Confirm early exit when ungraded cards remain.
+  navigation after either outcome. Start review advances after counting the rating in memory
+  and uses Room only for reads. Confirm early exit in either mode when unrated cards remain.
 
 ## 8. Review Summary (UI-10)
 
-Show reviewed, remembered and forgot counts and the recall percentage when at least one
-rating was committed. Done returns to the originating Set Detail.
+Show reviewed, remembered and forgot counts from committed grades for Start study or from
+session memory for Start review. Show the recall percentage when at least one rating was
+counted. Done returns to the originating Set Detail.
 
 ## 9. Accessibility and verification
 

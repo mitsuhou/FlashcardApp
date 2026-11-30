@@ -33,4 +33,24 @@
         <item quantity="one">%1$d card, %2$d ready to study</item>
         <item quantity="other">%1$d cards, %2$d ready to study</item>
     </plurals>
+    <string name="set_detail_title">Set details</string>
+    <string name="set_detail_back">Back</string>
+    <string name="set_detail_actions">Set actions</string>
+    <string name="set_detail_edit_set">Edit set</string>
+    <string name="set_detail_delete_set">Delete set</string>
+    <string name="set_detail_loading">Loading set details…</string>
+    <string name="set_detail_read_failed">Couldn’t load this set.</string>
+    <string name="set_detail_retry">Retry</string>
+    <string name="set_detail_start_study">Start study</string>
+    <string name="set_detail_start_review">Start review</string>
+    <string name="set_detail_add_card">Add card</string>
+    <string name="set_detail_edit_card">Edit</string>
+    <string name="set_detail_empty">No cards yet. Add a card to start studying.</string>
+    <string name="set_detail_no_eligible_cards">No cards are ready to study.</string>
+    <string name="set_detail_next_review">Next review: %1$s</string>
+    <string name="set_detail_delete_title">Delete set?</string>
+    <string name="set_detail_delete_message">Deleting “%1$s” also removes its cards and their review history.</string>
+    <string name="set_detail_cancel">Cancel</string>
+    <string name="set_detail_deleting">Deleting set…</string>
+    <string name="set_detail_delete_failed">Couldn’t delete the set. Try again.</string>
 </resources>

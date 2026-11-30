@@ -1,11 +1,11 @@
 # Implementation Plan — Offline flashcard study and scheduled review
 
-**Feature**: `001-offline-flashcard-study` · **Baseline**: v3.0 · **Updated**: 2026-11-28
+**Feature**: `001-offline-flashcard-study` · **Baseline**: v3.0 · **Updated**: 2026-11-29
 
 The approved [specification](spec.md) delivers three P1 stories through six screens. Profile
-selection or restoration opens Set List. A learner can maintain sets and cards, start
-Graded Study from Set Detail, and return there from Review Summary. The whole journey works
-offline. The [constitution](../../.specify/memory/constitution.md) governs the plan.
+selection or restoration opens Set List. A learner can maintain sets and cards, choose Start
+study or Start review from Set Detail, and return there from the shared Review Summary.
+The whole journey works offline. The [constitution](../../.specify/memory/constitution.md) governs the plan.
 
 ## Technical context
 
@@ -14,7 +14,7 @@ offline. The [constitution](../../.specify/memory/constitution.md) governs the p
 | Platform | One `:app` module and MainActivity, package `com.example.flashcardapp`. Keep minSdk 24, compile/target 37, AGP 9.3.3, Compose plugin 2.2.10, Gradle 9.5.0, daemon JDK 25 and Java 11 bytecode. Desugar java.time for API 24–25. |
 | UI | Kotlin, Compose Material 3 and one Navigation Compose host. Review stateless screen content and themed previews first. After approval, bind immutable ViewModel StateFlow with lifecycle-aware collection. A shared editor handles sets and cards. |
 | Data | Four Room tables, one Preferences DataStore for selected profile, three repositories with direct DAO injection and one Application-owned AppContainer. Use the standard ViewModel factory. |
-| Scope and dates | Repository calls capture profileId. Study, grading and session counts require setId as well. The current local calendar day drives eligibility and schedule calculations. |
+| Scope and dates | Repository calls capture profileId. Study reads, grade writes and committed session counts require setId. The local day drives eligibility and scheduling for Start study. Start review uses set-scoped reads and keeps results in memory. |
 | Verification | Pure JVM rules, Room integration, representative Compose tests, a debug build and a short offline walkthrough. Use the current development device and a brief API 24 compatibility check. |
 
 The [research record](research.md) explains reference choices and the [data model](data-model.md)
@@ -31,7 +31,7 @@ The revised design covers each principle. Runtime evidence for open tasks is pen
 | III. MVVM, UDF and repositories | After UI approval, Compose sends explicit events to ViewModels, which expose state and call repositories. Test that recomposition alone triggers no grade command. |
 | IV. Profile isolation | Gate destinations on validated selection. Scope study to the original profile and set. Check stale IDs, Back after switching and a started A write completing while B is selected (SC-01). |
 | V. Durable local writes | Use Room foreign keys, a scoped grade transaction, unique session/card key and file reopen tests. Apply the approved pre-release development reset (SC-04, SC-05). |
-| VI. Independently testable business rules | Test the schedule, eligibility and committed summaries with explicit local dates (SC-03, SC-04). |
+| VI. Independently testable business rules | Test schedules and eligibility with explicit local dates. Verify both summary sources and that Start review preserves stored grades and schedules (SC-03, SC-04). |
 | VII. Minimal dependencies and architecture | Use Inventory, Mars Photos, Cupcake and Dessert Release patterns in one module with manual DI. Retain the toolchain and dependency baseline. |
 | VIII. Traceable, approved scope | Map all active requirements and success criteria to tasks and evidence in the [task index](tasks.md#acceptance-and-scope-index) and [validation matrix](quickstart.md#automated-acceptance-matrix). |
 
@@ -72,20 +72,28 @@ LibraryRepository supplies set list rows, detail rows, set/card writes and scope
 Refresh counts on data changes and after a local day change on foreground return. Editors use
 the same validation as repositories and retain failed or unfinished drafts.
 
-Set Detail starts a session only when ReviewRepository returns eligible IDs for the current day
-and chosen set. Keep the snapshot, session ID, profile ID, set ID, original slot and reveal state
-in the study ViewModel. Screen ratings enter through explicit events. The saving state blocks
-ratings, Exit and Back until the atomic transaction finishes. Use the captured profile and set
-to read summary totals with `getSessionCounts`. Process restart can build a fresh queue.
+Set Detail starts a session when ReviewRepository returns a nonempty queue for the selected mode.
+Keep the mode, snapshot, session ID, profile ID, set ID, original slot and reveal state in the
+study ViewModel across rotation. Both modes reuse Graded Study and Review Summary.
+
+- **Start study** uses the existing eligible queue, scoped `submitGrade` transaction and
+  `getSessionCounts`. The saving state blocks ratings, Exit and Back until the write finishes.
+- **Start review** is enabled for `cardCount > 0`. Use `getAllCardIds(profileId, setId)` in
+  `createdAt`, `id` order and read each card by `(profileId, setId, cardId)` without filtering
+  `dueDay`. Count ratings in the ViewModel and use them directly for the summary. Room stays
+  read-only during this mode. The existing `submitGrade` and Phase 2 tests retain their scope.
+
+Both modes require reveal before rating. Done returns to the originating Set Detail. Process
+restart can build a fresh queue. In-memory review totals expire with the session.
 
 | ID | Screen | UI review | ViewModel and integration after approval |
 | --- | --- | --- | --- |
 | UI-01 | Profile Selection/Management | T024 · Create, rename, select, delete confirmation and recovery states. | T025 · Profile ViewModel, MainActivity and NavHost with a Set List placeholder. |
 | UI-03 | Set List | T027 · Profile control, owned set rows, counts and Create set. | T028 · Set List ViewModel and live Set List route. |
-| UI-06 | Set Detail | T029 · Metadata, counts, editable card rows, saved dates and study entry action. | T030 · Set Detail ViewModel and owned route with stale-ID fallback. |
+| UI-06 | Set Detail | T029 · Metadata, counts, editable card rows, saved dates, Start study and Start review. | T030 · Set Detail ViewModel and owned route with stale-ID fallback. Keep `onStartReview` for T036. |
 | UI-05 | Set/Card Editor | T031 · Shared form with validation, draft and deletion states. | T032 · Editor ViewModel and set/card create and edit routes. |
-| UI-09 | Graded Study | T034 · Flip, reveal-gated ratings, frozen position, saving/retry and exit confirmation states. | T035 · Study ViewModel. T036 connects the study route after Review Summary UI approval. |
-| UI-10 | Review Summary | T036, UI-only portion · Committed totals, defined recall percentage and Done. | T036, after its UI approval · Register the study ViewModel and wire the complete study and summary flow. |
+| UI-09 | Graded Study | T034 · Flip, reveal-gated ratings, frozen position, scheduled saving/retry and exit confirmation states. | T035 · Study ViewModel for both modes. T036 connects both entry actions after Review Summary UI approval. |
+| UI-10 | Review Summary | T036, UI-only portion · Session totals, defined recall percentage and Done. | T036, after its UI approval · Register the study ViewModel and wire both modes through the shared summary. |
 
 Follow the [UI description](../../docs/6-ui-design/ui-description.md) for dark styling,
 adaptive controls and current reference usage. T036 is one task ID with a mandatory
@@ -99,7 +107,7 @@ stop for UI approval before its integration portion starts.
 | 2 · Database, repositories and shared foundations | T006–T023 | 1 | Approved four-table v1 export, JVM/Room suites, owned CRUD and selection, set-scoped queues and summaries, atomic grades and file reopen. |
 | 3 · Local Profiles & Navigation (US3) | T024–T026 | 2 | Approve Profile UI, then wire and test validated selection, recovery and Back isolation with the Set List placeholder. |
 | 4 · Study Sets & Flashcards (US2) | T027–T033 | 3 | Approve each of Set List, Set Detail and the shared editor before its wiring. Verify CRUD/validation, saved dates, count refresh and stale routes. |
-| 5 · Graded Study & Summary (US1) | T034–T037 | 4 | Approve Graded Study UI before its ViewModel, and Review Summary UI before wiring. Verify one-set grading, retry, committed results and return to the originating set. |
+| 5 · Graded Study & Summary (US1) | T034–T037 | 4 | Approve Graded Study UI before its ViewModel, and Review Summary UI before wiring. Verify scheduled grading and retry, review of future cards with unchanged Room data, and return to the originating set. |
 | 6 · Final Verification & Offline Demo | T038–T039 | 5 | Debug build and full test suites, schema export, merged release manifest and API 24 smoke, then the offline demo, restart and accessibility evidence. |
 
 Phases 1 and 2 are complete under the approved v3.0 baseline. The four-table v1 export is
