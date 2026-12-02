@@ -17,6 +17,10 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.example.flashcardapp.AppViewModelFactory
 import com.example.flashcardapp.ui.library.PROFILE_ID_ARG
+import com.example.flashcardapp.ui.library.SET_ID_ARG
+import com.example.flashcardapp.ui.library.SetDetailScreen
+import com.example.flashcardapp.ui.library.SetDetailUiState
+import com.example.flashcardapp.ui.library.SetDetailViewModel
 import com.example.flashcardapp.ui.library.SetListScreen
 import com.example.flashcardapp.ui.library.SetListViewModel
 import com.example.flashcardapp.ui.profile.ProfileScreen
@@ -25,6 +29,7 @@ import com.example.flashcardapp.ui.profile.ProfileViewModel
 
 private const val PROFILES_ROUTE = "profiles"
 private const val SET_LIST_ROUTE = "set_list"
+private const val SET_DETAIL_ROUTE = "set_detail"
 
 @Composable
 fun FlashcardNavHost(
@@ -105,8 +110,50 @@ fun FlashcardNavHost(
                             }
                         },
                         onCreateSet = {},
-                        onOpenSet = {},
+                        onOpenSet = { setId ->
+                            navController.navigate("$SET_DETAIL_ROUTE/${profile.id}/$setId") {
+                                launchSingleTop = true
+                            }
+                        },
                         onRetry = setListViewModel::retry
+                    )
+                }
+            }
+        }
+        composable(
+            route = "$SET_DETAIL_ROUTE/{$PROFILE_ID_ARG}/{$SET_ID_ARG}",
+            arguments = listOf(
+                navArgument(PROFILE_ID_ARG) { type = NavType.LongType },
+                navArgument(SET_ID_ARG) { type = NavType.LongType }
+            )
+        ) { entry ->
+            val routeProfileId = entry.arguments?.getLong(PROFILE_ID_ARG)
+            val ready = uiState as? ProfileUiState.Ready
+            if (routeProfileId != null && routeProfileId == ready?.activeProfileId) {
+                val setDetailViewModel: SetDetailViewModel = viewModel(factory = viewModelFactory)
+                val setDetailUiState by setDetailViewModel.uiState.collectAsStateWithLifecycle(
+                    minActiveState = Lifecycle.State.RESUMED
+                )
+                val returnToSetList: () -> Unit = {
+                    if (navController.currentBackStackEntry == entry && !navController.popBackStack()) {
+                        navController.navigate("$SET_LIST_ROUTE/$routeProfileId") {
+                            popUpTo(navController.graph.id) { inclusive = true }
+                        }
+                    }
+                }
+                if (setDetailUiState == SetDetailUiState.Unavailable) {
+                    LaunchedEffect(entry) { returnToSetList() }
+                } else {
+                    SetDetailScreen(
+                        uiState = setDetailUiState,
+                        onBack = returnToSetList,
+                        onRetry = setDetailViewModel::retry,
+                        onAddCard = {},
+                        onEditSet = {},
+                        onEditCard = {},
+                        onDeleteSet = setDetailViewModel::deleteSet,
+                        onStartStudy = {},
+                        onStartReview = {}
                     )
                 }
             }

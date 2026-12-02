@@ -1,21 +1,21 @@
 # FlashcardApp MVP status
 
-**2026-11-29 · Scope v3.0 · Phase 4 in progress.** The tracker shows **28 of 39 tasks
-verified and approved**. The 11 remaining tasks are T029–T039 in Phases 4–6.
+**2026-11-30 · Scope v3.0 · Phase 4 in progress.** The tracker shows **29 of 39 tasks
+verified and approved**. The 10 remaining tasks are T030–T039 in Phases 4–6.
 [Implementation tasks](tasks.md)
 
-The user approved **T028**, the live Set List route and ViewModel. **T029**, Set Detail UI
-and themed previews, is implemented and awaits user approval.
+The user approved **T029**, Set Detail UI and themed previews. **T030**, the live Set Detail
+route and ViewModel, is implemented and awaits user approval.
 
 | Phase | ID range | Total | Verified and approved | Pending |
 | --- | --- | ---: | ---: | --- |
 | 1 · Project setup and shared configuration | T001–T005 | 5 | 5 | None |
 | 2 · Database, repositories and shared foundations | T006–T023 | 18 | 18 | None |
 | 3 · Local Profiles & Navigation | T024–T026 | 3 | 3 | None |
-| 4 · Study Sets & Flashcards | T027–T033 | 7 | 2 | T029–T033 (5) |
+| 4 · Study Sets & Flashcards | T027–T033 | 7 | 3 | T030–T033 (4) |
 | 5 · Graded Study & Summary | T034–T037 | 4 | 0 | T034–T037 (4) |
 | 6 · Final Verification & Offline Demo | T038–T039 | 2 | 0 | T038–T039 (2) |
-| **Total** | **T001–T039** | **39** | **28** | **11** |
+| **Total** | **T001–T039** | **39** | **29** | **10** |
 
 ## Evidence and remaining work
 
@@ -50,3 +50,8 @@ and themed previews, is implemented and awaits user approval.
   After adding Start review, the debug build and both suites passed again. Android Studio
   rendered the 130% portrait and landscape previews with all action labels visible. The
   rendered button text contrast ranged from 5.87:1 to 11.09:1 across enabled and disabled states.
+  The user approved the UI with the Edit labels on 2026-11-30.
+- **T030:** The debug build, 20 JVM tests and 27 existing instrumentation tests passed.
+  Three temporary smoke tests on WayDroid Android 13 (API 33) verified live card rows and
+  saved dates, cancellation and retry of set deletion, stale-route fallback, and eligibility
+  refresh on resume after a local-day change without a database write.

@@ -6,6 +6,7 @@ import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.CreationExtras
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import com.example.flashcardapp.ui.library.SetDetailViewModel
 import com.example.flashcardapp.ui.library.SetListViewModel
 import com.example.flashcardapp.ui.profile.ProfileViewModel
 
@@ -16,6 +17,12 @@ object AppViewModelFactory {
         }
         initializer {
             SetListViewModel(
+                createSavedStateHandle(),
+                flashcardApplication().container.libraryRepository
+            )
+        }
+        initializer {
+            SetDetailViewModel(
                 createSavedStateHandle(),
                 flashcardApplication().container.libraryRepository
             )

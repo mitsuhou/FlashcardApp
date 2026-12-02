@@ -57,6 +57,7 @@ enum class SetDeletionStatus { Idle, Deleting, Failed }
 sealed interface SetDetailUiState {
     object Loading : SetDetailUiState
     object Error : SetDetailUiState
+    object Unavailable : SetDetailUiState
     data class Ready(
         val setName: String,
         val description: String?,
@@ -129,6 +130,7 @@ fun SetDetailScreen(
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             when (uiState) {
+                SetDetailUiState.Unavailable -> Unit
                 SetDetailUiState.Loading -> item {
                     Row(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
