@@ -1,21 +1,21 @@
 # FlashcardApp MVP status
 
-**2026-11-30 · Scope v3.0 · Phase 4 in progress.** The tracker shows **29 of 39 tasks
-verified and approved**. The 10 remaining tasks are T030–T039 in Phases 4–6.
+**2026-12-03 · Scope v3.0 · Phase 4 in progress.** The tracker shows **30 of 39 tasks
+verified and approved**. The 9 remaining tasks are T031–T039 in Phases 4–6.
 [Implementation tasks](tasks.md)
 
-The user approved **T029**, Set Detail UI and themed previews. **T030**, the live Set Detail
-route and ViewModel, is implemented and awaits user approval.
+The user approved **T030**, the live Set Detail route and ViewModel. **T031**, the shared
+Set/Card Editor UI and themed previews, is implemented and awaits user approval.
 
 | Phase | ID range | Total | Verified and approved | Pending |
 | --- | --- | ---: | ---: | --- |
 | 1 · Project setup and shared configuration | T001–T005 | 5 | 5 | None |
 | 2 · Database, repositories and shared foundations | T006–T023 | 18 | 18 | None |
 | 3 · Local Profiles & Navigation | T024–T026 | 3 | 3 | None |
-| 4 · Study Sets & Flashcards | T027–T033 | 7 | 3 | T030–T033 (4) |
+| 4 · Study Sets & Flashcards | T027–T033 | 7 | 4 | T031–T033 (3) |
 | 5 · Graded Study & Summary | T034–T037 | 4 | 0 | T034–T037 (4) |
 | 6 · Final Verification & Offline Demo | T038–T039 | 2 | 0 | T038–T039 (2) |
-| **Total** | **T001–T039** | **39** | **29** | **10** |
+| **Total** | **T001–T039** | **39** | **30** | **9** |
 
 ## Evidence and remaining work
 
@@ -55,3 +55,19 @@ route and ViewModel, is implemented and awaits user approval.
   Three temporary smoke tests on WayDroid Android 13 (API 33) verified live card rows and
   saved dates, cancellation and retry of set deletion, stale-route fallback, and eligibility
   refresh on resume after a local-day change without a database write.
+  The deletion observer smoke test passed after the T030 review changes. The user approved
+  T030 on 2026-12-02.
+- **T031:** The debug build and all 20 JVM tests passed. All 27 existing instrumentation
+  tests and two temporary Compose smoke tests passed on WayDroid Android 13 (API 33).
+  The smoke tests covered field validation, draft preservation after save failure and state
+  restoration, and discard and card deletion confirmations. All nine themed previews rendered
+  with the Android preview tooling. The keyboard covers part of the 130% landscape capture.
+  After the set and card content refactor, the debug build, 20 JVM tests, 27 existing
+  instrumentation tests, and three temporary Compose smoke tests passed again. The new smoke
+  test verified that typing in Front leaves Back clear of errors until Back contains invalid
+  input, while Save stays disabled until both faces are valid.
+  After consolidating write feedback and simplifying the confirmation state, the debug
+  build, 20 JVM tests, 27 existing instrumentation tests and two temporary Compose smoke
+  tests passed. The smoke tests verified progress and failure feedback for saving and
+  deleting, draft preservation, Back during writes, and restoration of each card dialog.
+  All nine themed previews rendered again.
