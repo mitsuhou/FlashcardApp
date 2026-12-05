@@ -4,11 +4,13 @@ import androidx.activity.compose.BackHandler
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.rememberScrollState
@@ -16,6 +18,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -29,6 +32,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -63,31 +67,96 @@ enum class EditorWriteStatus(@get:StringRes val message: Int?) {
     Failed(R.string.editor_write_failed)
 }
 
+sealed interface EditorUiState {
+    object Loading : EditorUiState
+    object Error : EditorUiState
+    object Unavailable : EditorUiState
+    object Finished : EditorUiState
+    data class Ready(
+        val initialForm: EditorForm,
+        val writeStatus: EditorWriteStatus = EditorWriteStatus.Idle
+    ) : EditorUiState
+}
+
 @Composable
 fun EditorScreen(
-    initialForm: EditorForm,
+    uiState: EditorUiState,
+    onRetry: () -> Unit,
     onSave: (EditorForm) -> Unit,
     onCancel: () -> Unit,
     onDeleteCard: () -> Unit,
-    modifier: Modifier = Modifier,
-    writeStatus: EditorWriteStatus = EditorWriteStatus.Idle
+    modifier: Modifier = Modifier
 ) {
-    when (initialForm) {
-        is EditorForm.Set -> SetEditorContent(
-            initialSet = initialForm,
-            onSave = onSave,
+    when (uiState) {
+        EditorUiState.Loading, EditorUiState.Error -> EditorLoadStatus(
+            failed = uiState == EditorUiState.Error,
+            onRetry = onRetry,
             onCancel = onCancel,
-            modifier = modifier,
-            writeStatus = writeStatus
+            modifier = modifier
         )
-        is EditorForm.Card -> CardEditorContent(
-            initialCard = initialForm,
-            onSave = onSave,
-            onCancel = onCancel,
-            onDeleteCard = onDeleteCard,
-            modifier = modifier,
-            writeStatus = writeStatus
-        )
+        is EditorUiState.Ready -> when (val form = uiState.initialForm) {
+            is EditorForm.Set -> SetEditorContent(
+                initialSet = form,
+                onSave = onSave,
+                onCancel = onCancel,
+                modifier = modifier,
+                writeStatus = uiState.writeStatus
+            )
+            is EditorForm.Card -> CardEditorContent(
+                initialCard = form,
+                onSave = onSave,
+                onCancel = onCancel,
+                onDeleteCard = onDeleteCard,
+                modifier = modifier,
+                writeStatus = uiState.writeStatus
+            )
+        }
+        EditorUiState.Unavailable, EditorUiState.Finished -> Unit
+    }
+}
+
+@Composable
+private fun EditorLoadStatus(
+    failed: Boolean,
+    onRetry: () -> Unit,
+    onCancel: () -> Unit,
+    modifier: Modifier
+) {
+    BackHandler(onBack = onCancel)
+    val buttonColors = ButtonDefaults.textButtonColors(
+        contentColor = MaterialTheme.colorScheme.secondary
+    )
+    Scaffold(modifier = modifier.fillMaxSize()) { innerPadding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+                .consumeWindowInsets(innerPadding)
+                .verticalScroll(rememberScrollState())
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            if (failed) {
+                Text(stringResource(R.string.editor_read_failed))
+                TextButton(onClick = onRetry, colors = buttonColors) {
+                    Text(stringResource(R.string.editor_retry))
+                }
+            } else {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(24.dp),
+                        color = MaterialTheme.colorScheme.secondary
+                    )
+                    Text(stringResource(R.string.editor_loading))
+                }
+            }
+            TextButton(onClick = onCancel, colors = buttonColors) {
+                Text(stringResource(R.string.editor_cancel))
+            }
+        }
     }
 }
 
@@ -415,52 +484,66 @@ private fun EditorConfirmDialog(
     )
 }
 
+@Preview(name = "Editor loading", widthDp = 360, heightDp = 640)
+@Composable
+private fun EditorLoadingPreview() {
+    EditorPreview(EditorUiState.Loading)
+}
+
+@Preview(name = "Editor read error", widthDp = 360, heightDp = 640, fontScale = 1.3f)
+@Composable
+private fun EditorReadErrorPreview() {
+    EditorPreview(EditorUiState.Error)
+}
+
 @Preview(name = "Create set", widthDp = 360, heightDp = 640)
 @Composable
 private fun EditorCreateSetPreview() {
-    EditorPreview(EditorForm.Set())
+    EditorPreview(EditorUiState.Ready(EditorForm.Set()))
 }
 
 @Preview(name = "Edit set", widthDp = 360, heightDp = 640)
 @Composable
 private fun EditorEditSetPreview() {
-    EditorPreview(EditorForm.Set("Compose layouts", "Layout components and when to use them.", id = 1))
+    val set = EditorForm.Set("Compose layouts", "Layout components and when to use them.", id = 1)
+    EditorPreview(EditorUiState.Ready(set))
 }
 
 @Preview(name = "Edit set with field errors", widthDp = 360, heightDp = 640, fontScale = 1.3f)
 @Composable
 private fun EditorInvalidSetPreview() {
-    EditorPreview(EditorForm.Set(name = " ", description = "Review layout examples. ".repeat(23), id = 1))
+    val set = EditorForm.Set(name = " ", description = "Review layout examples. ".repeat(23), id = 1)
+    EditorPreview(EditorUiState.Ready(set))
 }
 
 @Preview(name = "Create card", widthDp = 360, heightDp = 640)
 @Composable
 private fun EditorCreateCardPreview() {
-    EditorPreview(EditorForm.Card())
+    EditorPreview(EditorUiState.Ready(EditorForm.Card()))
 }
 
 @Preview(name = "Edit card landscape at 130%", widthDp = 640, heightDp = 360, fontScale = 1.3f)
 @Composable
 private fun EditorEditCardPreview() {
-    EditorPreview(previewCard)
+    EditorPreview(EditorUiState.Ready(previewCard))
 }
 
 @Preview(name = "Saving set", widthDp = 360, heightDp = 640)
 @Composable
 private fun EditorSavingPreview() {
-    EditorPreview(EditorForm.Set(name = "Study notes"), EditorWriteStatus.Busy)
+    EditorPreview(EditorUiState.Ready(EditorForm.Set(name = "Study notes"), EditorWriteStatus.Busy))
 }
 
 @Preview(name = "Card draft after save failure", widthDp = 360, heightDp = 640)
 @Composable
 private fun EditorSaveFailedPreview() {
-    EditorPreview(previewCard, EditorWriteStatus.Failed)
+    EditorPreview(EditorUiState.Ready(previewCard, EditorWriteStatus.Failed))
 }
 
 @Preview(name = "Discard confirmation", widthDp = 360, heightDp = 640)
 @Composable
 private fun EditorDiscardPreview() {
-    FlashcardAppTheme {
+    EditorPreview(EditorUiState.Ready(EditorForm.Set(name = "Study notes"))) {
         EditorConfirmDialog(
             title = R.string.editor_discard_title,
             message = stringResource(R.string.editor_discard_named_message, "Study notes"),
@@ -475,7 +558,7 @@ private fun EditorDiscardPreview() {
 @Preview(name = "Delete card confirmation", widthDp = 360, heightDp = 640)
 @Composable
 private fun EditorDeletePreview() {
-    FlashcardAppTheme {
+    EditorPreview(EditorUiState.Ready(previewCard)) {
         EditorConfirmDialog(
             title = R.string.editor_delete_title,
             message = stringResource(R.string.editor_delete_message, previewCard.front),
@@ -491,16 +574,17 @@ private val previewCard = EditorForm.Card("What is state hoisting?", "Moving sta
 
 @Composable
 private fun EditorPreview(
-    initialForm: EditorForm,
-    writeStatus: EditorWriteStatus = EditorWriteStatus.Idle
+    uiState: EditorUiState,
+    dialog: @Composable () -> Unit = {}
 ) {
     FlashcardAppTheme {
         EditorScreen(
-            initialForm = initialForm,
-            writeStatus = writeStatus,
+            uiState = uiState,
+            onRetry = {},
             onSave = {},
             onCancel = {},
             onDeleteCard = {}
         )
+        dialog()
     }
 }

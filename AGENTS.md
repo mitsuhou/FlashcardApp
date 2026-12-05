@@ -68,6 +68,7 @@ Use the relevant pathways, codelabs and sample apps.
 ## Implementation Workflow
 
 - Read current.md and the relevant SDD documents first.
+- Use speckit-implement
 - Implement exactly one task at a time.
 - For each new screen, first do one UI-only task with stateless Jetpack Compose
   content, `app/src/main/res/values/strings.xml`, and themed previews for its

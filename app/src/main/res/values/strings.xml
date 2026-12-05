@@ -68,6 +68,9 @@
     <string name="editor_cancel">Cancel</string>
     <string name="editor_busy">Working…</string>
     <string name="editor_write_failed">Couldn’t complete the action. Try again.</string>
+    <string name="editor_loading">Loading editor…</string>
+    <string name="editor_read_failed">Couldn’t load the editor.</string>
+    <string name="editor_retry">Retry</string>
     <string name="editor_discard_title">Discard changes?</string>
     <string name="editor_discard_named_message">Discard your unsaved changes to “%1$s”?</string>
     <string name="editor_discard_new_set_message">Discard your unsaved changes to this new set?</string>

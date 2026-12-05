@@ -8,6 +8,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -16,6 +17,11 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.example.flashcardapp.AppViewModelFactory
+import com.example.flashcardapp.ui.library.CARD_ID_ARG
+import com.example.flashcardapp.ui.library.CARD_SET_ID_ARG
+import com.example.flashcardapp.ui.library.EditorScreen
+import com.example.flashcardapp.ui.library.EditorUiState
+import com.example.flashcardapp.ui.library.EditorViewModel
 import com.example.flashcardapp.ui.library.PROFILE_ID_ARG
 import com.example.flashcardapp.ui.library.SET_ID_ARG
 import com.example.flashcardapp.ui.library.SetDetailScreen
@@ -30,6 +36,10 @@ import com.example.flashcardapp.ui.profile.ProfileViewModel
 private const val PROFILES_ROUTE = "profiles"
 private const val SET_LIST_ROUTE = "set_list"
 private const val SET_DETAIL_ROUTE = "set_detail"
+private const val CREATE_SET_ROUTE = "create_set"
+private const val EDIT_SET_ROUTE = "edit_set"
+private const val CREATE_CARD_ROUTE = "create_card"
+private const val EDIT_CARD_ROUTE = "edit_card"
 
 @Composable
 fun FlashcardNavHost(
@@ -109,7 +119,11 @@ fun FlashcardNavHost(
                                 launchSingleTop = true
                             }
                         },
-                        onCreateSet = {},
+                        onCreateSet = {
+                            navController.navigate("$CREATE_SET_ROUTE/${profile.id}") {
+                                launchSingleTop = true
+                            }
+                        },
                         onOpenSet = { setId ->
                             navController.navigate("$SET_DETAIL_ROUTE/${profile.id}/$setId") {
                                 launchSingleTop = true
@@ -128,8 +142,9 @@ fun FlashcardNavHost(
             )
         ) { entry ->
             val routeProfileId = entry.arguments?.getLong(PROFILE_ID_ARG)
+            val routeSetId = entry.arguments?.getLong(SET_ID_ARG)
             val ready = uiState as? ProfileUiState.Ready
-            if (routeProfileId != null && routeProfileId == ready?.activeProfileId) {
+            if (routeProfileId != null && routeSetId != null && routeProfileId == ready?.activeProfileId) {
                 val setDetailViewModel: SetDetailViewModel = viewModel(factory = viewModelFactory)
                 val setDetailUiState by setDetailViewModel.uiState.collectAsStateWithLifecycle(
                     minActiveState = Lifecycle.State.RESUMED
@@ -148,9 +163,21 @@ fun FlashcardNavHost(
                         uiState = setDetailUiState,
                         onBack = returnToSetList,
                         onRetry = setDetailViewModel::retry,
-                        onAddCard = {},
-                        onEditSet = {},
-                        onEditCard = {},
+                        onAddCard = {
+                            navController.navigate("$CREATE_CARD_ROUTE/$routeProfileId/$routeSetId") {
+                                launchSingleTop = true
+                            }
+                        },
+                        onEditSet = {
+                            navController.navigate("$EDIT_SET_ROUTE/$routeProfileId/$routeSetId") {
+                                launchSingleTop = true
+                            }
+                        },
+                        onEditCard = { cardId ->
+                            navController.navigate("$EDIT_CARD_ROUTE/$routeProfileId/$routeSetId/$cardId") {
+                                launchSingleTop = true
+                            }
+                        },
                         onDeleteSet = setDetailViewModel::deleteSet,
                         onStartStudy = {},
                         onStartReview = {}
@@ -158,5 +185,105 @@ fun FlashcardNavHost(
                 }
             }
         }
+
+        composable(
+            route = "$CREATE_SET_ROUTE/{$PROFILE_ID_ARG}",
+            arguments = listOf(navArgument(PROFILE_ID_ARG) { type = NavType.LongType })
+        ) { entry ->
+            EditorDestination(
+                entry = entry,
+                profileUiState = uiState,
+                navController = navController,
+                viewModelFactory = viewModelFactory
+            )
+        }
+        composable(
+            route = "$EDIT_SET_ROUTE/{$PROFILE_ID_ARG}/{$SET_ID_ARG}",
+            arguments = listOf(
+                navArgument(PROFILE_ID_ARG) { type = NavType.LongType },
+                navArgument(SET_ID_ARG) { type = NavType.LongType }
+            )
+        ) { entry ->
+            EditorDestination(
+                entry = entry,
+                profileUiState = uiState,
+                navController = navController,
+                viewModelFactory = viewModelFactory
+            )
+        }
+        composable(
+            route = "$CREATE_CARD_ROUTE/{$PROFILE_ID_ARG}/{$CARD_SET_ID_ARG}",
+            arguments = listOf(
+                navArgument(PROFILE_ID_ARG) { type = NavType.LongType },
+                navArgument(CARD_SET_ID_ARG) { type = NavType.LongType }
+            )
+        ) { entry ->
+            EditorDestination(
+                entry = entry,
+                profileUiState = uiState,
+                navController = navController,
+                viewModelFactory = viewModelFactory
+            )
+        }
+        composable(
+            route = "$EDIT_CARD_ROUTE/{$PROFILE_ID_ARG}/{$CARD_SET_ID_ARG}/{$CARD_ID_ARG}",
+            arguments = listOf(
+                navArgument(PROFILE_ID_ARG) { type = NavType.LongType },
+                navArgument(CARD_SET_ID_ARG) { type = NavType.LongType },
+                navArgument(CARD_ID_ARG) { type = NavType.LongType }
+            )
+        ) { entry ->
+            EditorDestination(
+                entry = entry,
+                profileUiState = uiState,
+                navController = navController,
+                viewModelFactory = viewModelFactory
+            )
+        }
+    }
+}
+
+@Composable
+private fun EditorDestination(
+    entry: NavBackStackEntry,
+    profileUiState: ProfileUiState,
+    navController: NavHostController,
+    viewModelFactory: ViewModelProvider.Factory
+) {
+    val activeProfileId = (profileUiState as? ProfileUiState.Ready)?.activeProfileId
+    val routeProfileId = entry.arguments?.getLong(PROFILE_ID_ARG)
+    if (routeProfileId == null || routeProfileId != activeProfileId) return
+
+    val editorViewModel: EditorViewModel = viewModel(factory = viewModelFactory)
+    val editorUiState by editorViewModel.uiState.collectAsStateWithLifecycle()
+    val returnToSetList: () -> Unit = {
+        if (navController.currentBackStackEntry == entry) {
+            navController.navigate("$SET_LIST_ROUTE/$routeProfileId") {
+                popUpTo(navController.graph.id) { inclusive = true }
+            }
+        }
+    }
+    val returnToParent: () -> Unit = {
+        if (navController.currentBackStackEntry == entry) {
+            if (navController.previousBackStackEntry == null) {
+                returnToSetList()
+            } else {
+                val popped = navController.popBackStack()
+                if (!popped) {
+                    returnToSetList()
+                }
+            }
+        }
+    }
+    when (editorUiState) {
+        EditorUiState.Unavailable -> LaunchedEffect(entry) { returnToSetList() }
+        EditorUiState.Finished -> LaunchedEffect(entry) { returnToParent() }
+        else -> EditorScreen(
+            uiState = editorUiState,
+            onRetry = editorViewModel::retry,
+            onSave = editorViewModel::save,
+            onCancel = returnToParent,
+            onDeleteCard = editorViewModel::deleteCard
+        )
     }
 }

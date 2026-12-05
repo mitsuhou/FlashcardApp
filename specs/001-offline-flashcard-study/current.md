@@ -1,21 +1,21 @@
 # FlashcardApp MVP status
 
-**2026-12-03 · Scope v3.0 · Phase 4 in progress.** The tracker shows **30 of 39 tasks
-verified and approved**. The 9 remaining tasks are T031–T039 in Phases 4–6.
+**2026-12-05 · Scope v3.0 · Phase 4 in progress.** The tracker shows **31 of 39 tasks
+verified and approved**. The 8 remaining tasks are T032–T039 in Phases 4–6.
 [Implementation tasks](tasks.md)
 
-The user approved **T030**, the live Set Detail route and ViewModel. **T031**, the shared
-Set/Card Editor UI and themed previews, is implemented and awaits user approval.
+The user approved **T031**, the shared Set/Card Editor UI and themed previews.
+**T032**, the Editor ViewModel and navigation, is implemented and awaits user approval.
 
 | Phase | ID range | Total | Verified and approved | Pending |
 | --- | --- | ---: | ---: | --- |
 | 1 · Project setup and shared configuration | T001–T005 | 5 | 5 | None |
 | 2 · Database, repositories and shared foundations | T006–T023 | 18 | 18 | None |
 | 3 · Local Profiles & Navigation | T024–T026 | 3 | 3 | None |
-| 4 · Study Sets & Flashcards | T027–T033 | 7 | 4 | T031–T033 (3) |
+| 4 · Study Sets & Flashcards | T027–T033 | 7 | 5 | T032–T033 (2) |
 | 5 · Graded Study & Summary | T034–T037 | 4 | 0 | T034–T037 (4) |
 | 6 · Final Verification & Offline Demo | T038–T039 | 2 | 0 | T038–T039 (2) |
-| **Total** | **T001–T039** | **39** | **30** | **9** |
+| **Total** | **T001–T039** | **39** | **31** | **8** |
 
 ## Evidence and remaining work
 
@@ -70,4 +70,28 @@ Set/Card Editor UI and themed previews, is implemented and awaits user approval.
   build, 20 JVM tests, 27 existing instrumentation tests and two temporary Compose smoke
   tests passed. The smoke tests verified progress and failure feedback for saving and
   deleting, draft preservation, Back during writes, and restoration of each card dialog.
-  All nine themed previews rendered again.
+  All nine themed previews rendered again. The user approved T031 on 2026-12-03.
+- **T032:** The debug build and all 20 JVM tests passed. All 27 existing instrumentation
+  tests and four temporary editor navigation tests passed on WayDroid Android 13 (API 33).
+  The editor tests verified creation and editing for sets and cards, discard and confirmed
+  card deletion, the return destination for each form, stale and foreign route fallback,
+  profile selector fallback, retry after an initial read failure, and draft preservation
+  after a failed write.
+  Editing card text preserved its saved review date.
+  After the route and status revisions, the debug build, 20 JVM tests, 27 existing
+  instrumentation tests and three temporary Compose tests passed. The tests verified all
+  four editor modes, exact parent returns, stale-route fallback, Discard without an extra
+  Room read, and loading and read retry. Both new previews rendered on Navy, with
+  17.34:1 contrast for status text and 8.98:1 for action labels.
+  After aligning the editor with Profile, Set List and Set Detail, the debug build,
+  20 JVM tests, 27 existing instrumentation tests and five temporary Compose tests passed.
+  The tests covered direct save results, draft preservation, cancellation and parent fallback.
+  All eleven previews rendered through the screen entry point.
+  After switching to four required Long path routes and aligning the loading and error layout,
+  the debug build, 20 JVM tests, 27 existing instrumentation tests and five temporary Compose
+  tests passed. The editor checks verified the IDs delivered by each route, the back-stack
+  fallback, stale-route handling and the loading indicator and retry.
+
+Follow the approved screen pattern for future wiring. Declare the sealed UI state alongside
+its screen and use the same state-based entry point for previews and live content. Map write
+results in the ViewModel and handle return navigation in the corresponding NavHost destination.
