@@ -1,21 +1,21 @@
 # FlashcardApp MVP status
 
-**2026-12-05 · Scope v3.0 · Phase 4 in progress.** The tracker shows **31 of 39 tasks
-verified and approved**. The 8 remaining tasks are T032–T039 in Phases 4–6.
+**2026-12-05 · Scope v3.0 · Phase 4 in progress.** The tracker shows **32 of 39 tasks
+verified and approved**. The 7 remaining tasks are T033–T039 in Phases 4–6.
 [Implementation tasks](tasks.md)
 
-The user approved **T031**, the shared Set/Card Editor UI and themed previews.
-**T032**, the Editor ViewModel and navigation, is implemented and awaits user approval.
+The user approved **T032**, the Editor ViewModel and navigation.
+**T033**, the Phase 4 checkpoint, passed verification and awaits user approval.
 
 | Phase | ID range | Total | Verified and approved | Pending |
 | --- | --- | ---: | ---: | --- |
 | 1 · Project setup and shared configuration | T001–T005 | 5 | 5 | None |
 | 2 · Database, repositories and shared foundations | T006–T023 | 18 | 18 | None |
 | 3 · Local Profiles & Navigation | T024–T026 | 3 | 3 | None |
-| 4 · Study Sets & Flashcards | T027–T033 | 7 | 5 | T032–T033 (2) |
+| 4 · Study Sets & Flashcards | T027–T033 | 7 | 6 | T033 (1) |
 | 5 · Graded Study & Summary | T034–T037 | 4 | 0 | T034–T037 (4) |
 | 6 · Final Verification & Offline Demo | T038–T039 | 2 | 0 | T038–T039 (2) |
-| **Total** | **T001–T039** | **39** | **31** | **8** |
+| **Total** | **T001–T039** | **39** | **32** | **7** |
 
 ## Evidence and remaining work
 
@@ -91,6 +91,13 @@ The user approved **T031**, the shared Set/Card Editor UI and themed previews.
   the debug build, 20 JVM tests, 27 existing instrumentation tests and five temporary Compose
   tests passed. The editor checks verified the IDs delivered by each route, the back-stack
   fallback, stale-route handling and the loading indicator and retry.
+  The final profile-switch check verified that the Editor uses the newly selected profile with
+  the same active NavGraph instance. The user approved T032 on 2026-12-05.
+- **T033:** The debug APK and release manifest task succeeded. All 20 JVM tests and 30
+  instrumentation tests passed, with zero skipped. The three new Compose tests covered
+  owned sets and stale routes, invalid input and draft restoration with save and return,
+  and next-day eligibility refresh with the saved schedule and review counts preserved.
+  [Phase 4 verification](quickstart.md#phase-4-v30-checkpoint)
 
 Follow the approved screen pattern for future wiring. Declare the sealed UI state alongside
 its screen and use the same state-based entry point for previews and live content. Map write

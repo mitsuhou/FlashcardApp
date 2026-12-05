@@ -101,7 +101,8 @@ interface ReviewDao {
         val card = getCard(profileId, setId, cardId) ?: return false
         if (hasGrade(profileId, setId, sessionId, cardId)) return true
 
-        val dueDate = card.dueDay?.let(LocalDate::ofEpochDay)
+        val dueDay = card.dueDay
+        val dueDate = if (dueDay == null) null else LocalDate.ofEpochDay(dueDay)
         if (!isEligibleForReview(dueDate, reviewDate)) return false
 
         val schedule = nextReviewSchedule(card.stage, grade, reviewDate)

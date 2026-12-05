@@ -43,6 +43,8 @@ class SetListViewModel(
     )
 
     fun retry() {
-        retryCount.value += 1
+        if (uiState.value == SetListUiState.Error) {
+            retryCount.value += 1
+        }
     }
 }

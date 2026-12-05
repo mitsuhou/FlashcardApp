@@ -25,7 +25,8 @@ class ReviewRepository(private val reviewDao: ReviewDao) {
         today: LocalDate
     ): Flashcard? {
         val card = reviewDao.getCard(profileId, setId, cardId) ?: return null
-        val dueDate = card.dueDay?.let(LocalDate::ofEpochDay)
+        val dueDay = card.dueDay
+        val dueDate = if (dueDay == null) null else LocalDate.ofEpochDay(dueDay)
         return if (isEligibleForReview(dueDate, today)) card else null
     }
 

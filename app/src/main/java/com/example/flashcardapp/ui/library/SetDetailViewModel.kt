@@ -45,7 +45,7 @@ class SetDetailViewModel(
                     val rows = cards.map { card ->
                         val dueDay = card.dueDay
                         val nextReviewDate = if (dueDay == null) null else LocalDate.ofEpochDay(dueDay)
-                        SetDetailCardRow(card.id, card.front, nextReviewDate)
+                        SetDetailCardRow(id = card.id, front = card.front, nextReviewDate = nextReviewDate)
                     }
                     SetDetailUiState.Ready(
                         setName = set.name,

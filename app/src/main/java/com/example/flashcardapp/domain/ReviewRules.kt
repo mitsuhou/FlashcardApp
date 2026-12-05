@@ -23,7 +23,7 @@ fun nextReviewSchedule(currentStage: Int, grade: ReviewGrade, reviewDate: LocalD
 
     val nextStage = (currentStage + 1).coerceAtMost(rememberedIntervals.size)
     val daysUntilReview = rememberedIntervals[nextStage - 1]
-    return ReviewSchedule(nextStage, reviewDate.plusDays(daysUntilReview))
+    return ReviewSchedule(stage = nextStage, dueDate = reviewDate.plusDays(daysUntilReview))
 }
 
 fun recallRatePercent(remembered: Int, forgot: Int): Int? {

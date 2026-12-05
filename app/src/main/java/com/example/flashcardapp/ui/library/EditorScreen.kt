@@ -505,7 +505,11 @@ private fun EditorCreateSetPreview() {
 @Preview(name = "Edit set", widthDp = 360, heightDp = 640)
 @Composable
 private fun EditorEditSetPreview() {
-    val set = EditorForm.Set("Compose layouts", "Layout components and when to use them.", id = 1)
+    val set = EditorForm.Set(
+        name = "Compose layouts",
+        description = "Layout components and when to use them.",
+        id = 1
+    )
     EditorPreview(EditorUiState.Ready(set))
 }
 
@@ -531,13 +535,18 @@ private fun EditorEditCardPreview() {
 @Preview(name = "Saving set", widthDp = 360, heightDp = 640)
 @Composable
 private fun EditorSavingPreview() {
-    EditorPreview(EditorUiState.Ready(EditorForm.Set(name = "Study notes"), EditorWriteStatus.Busy))
+    EditorPreview(
+        EditorUiState.Ready(
+            initialForm = EditorForm.Set(name = "Study notes"),
+            writeStatus = EditorWriteStatus.Busy
+        )
+    )
 }
 
 @Preview(name = "Card draft after save failure", widthDp = 360, heightDp = 640)
 @Composable
 private fun EditorSaveFailedPreview() {
-    EditorPreview(EditorUiState.Ready(previewCard, EditorWriteStatus.Failed))
+    EditorPreview(EditorUiState.Ready(initialForm = previewCard, writeStatus = EditorWriteStatus.Failed))
 }
 
 @Preview(name = "Discard confirmation", widthDp = 360, heightDp = 640)
@@ -570,7 +579,11 @@ private fun EditorDeletePreview() {
     }
 }
 
-private val previewCard = EditorForm.Card("What is state hoisting?", "Moving state to a caller.", id = 2)
+private val previewCard = EditorForm.Card(
+    front = "What is state hoisting?",
+    back = "Moving state to a caller.",
+    id = 2
+)
 
 @Composable
 private fun EditorPreview(

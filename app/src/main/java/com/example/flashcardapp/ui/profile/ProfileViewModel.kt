@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.example.flashcardapp.data.ProfileRepository
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
@@ -14,7 +15,7 @@ class ProfileViewModel(
     private val profileRepository: ProfileRepository
 ) : ViewModel() {
     private val _uiState = MutableStateFlow<ProfileUiState>(ProfileUiState.Loading)
-    val uiState = _uiState.asStateFlow()
+    val uiState: StateFlow<ProfileUiState> = _uiState.asStateFlow()
 
     private var writeStatus = ProfileWriteStatus.Idle
 
@@ -38,9 +39,11 @@ class ProfileViewModel(
                 profileRepository.observeProfiles(),
                 profileRepository.selectedProfileId
             ) { profiles, selectedProfileId ->
-                val rows = profiles.map { ProfileRow(it.id, it.displayName) }
+                val rows = profiles.map { profile ->
+                    ProfileRow(id = profile.id, displayName = profile.displayName)
+                }
                 val activeProfileId = rows.find { it.id == selectedProfileId }?.id
-                ProfileUiState.Ready(rows, activeProfileId)
+                ProfileUiState.Ready(profiles = rows, activeProfileId = activeProfileId)
             }.catch {
                 _uiState.value = ProfileUiState.Error
             }.collect { ready ->
@@ -57,7 +60,7 @@ class ProfileViewModel(
                 updateWriteStatus(ProfileWriteStatus.Idle)
             } catch (exception: CancellationException) {
                 throw exception
-            } catch (exception: Exception) {
+            } catch (_: Exception) {
                 updateWriteStatus(ProfileWriteStatus.SelectionFailed)
             }
         }
@@ -71,7 +74,7 @@ class ProfileViewModel(
                 updateWriteStatus(ProfileWriteStatus.Created)
             } catch (exception: CancellationException) {
                 throw exception
-            } catch (exception: Exception) {
+            } catch (_: Exception) {
                 updateWriteStatus(ProfileWriteStatus.Failed)
             }
         }
@@ -85,7 +88,7 @@ class ProfileViewModel(
                 updateWriteStatus(if (renamed) ProfileWriteStatus.Renamed else ProfileWriteStatus.Failed)
             } catch (exception: CancellationException) {
                 throw exception
-            } catch (exception: Exception) {
+            } catch (_: Exception) {
                 updateWriteStatus(ProfileWriteStatus.Failed)
             }
         }
@@ -99,7 +102,7 @@ class ProfileViewModel(
                 updateWriteStatus(if (deleted) ProfileWriteStatus.Deleted else ProfileWriteStatus.Failed)
             } catch (exception: CancellationException) {
                 throw exception
-            } catch (exception: Exception) {
+            } catch (_: Exception) {
                 updateWriteStatus(ProfileWriteStatus.Failed)
             }
         }
@@ -115,9 +118,9 @@ class ProfileViewModel(
 
     private fun updateWriteStatus(status: ProfileWriteStatus) {
         writeStatus = status
-        val ready = _uiState.value as? ProfileUiState.Ready
-        if (ready != null) {
-            _uiState.value = ready.copy(writeStatus = status)
+        val state = _uiState.value
+        if (state is ProfileUiState.Ready) {
+            _uiState.value = state.copy(writeStatus = status)
         }
     }
 }

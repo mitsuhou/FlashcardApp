@@ -396,7 +396,13 @@ private fun SetDetailNoEligiblePreview() {
             setName = "Compose layouts",
             description = null,
             eligibleCount = 0,
-            cards = listOf(SetDetailCardRow(1, "When do you use a LazyColumn?", LocalDate.of(2026, 12, 4)))
+            cards = listOf(
+                SetDetailCardRow(
+                    id = 1,
+                    front = "When do you use a LazyColumn?",
+                    nextReviewDate = LocalDate.of(2026, 12, 4)
+                )
+            )
         )
     )
 }
@@ -438,8 +444,12 @@ private val populatedSetDetailPreviewState = SetDetailUiState.Ready(
     description = "Layout components and when to use them.",
     eligibleCount = 1,
     cards = listOf(
-        SetDetailCardRow(1, "When do you use a LazyColumn?", LocalDate.of(2026, 12, 4)),
-        SetDetailCardRow(2, "How does a Box arrange its children?")
+        SetDetailCardRow(
+            id = 1,
+            front = "When do you use a LazyColumn?",
+            nextReviewDate = LocalDate.of(2026, 12, 4)
+        ),
+        SetDetailCardRow(id = 2, front = "How does a Box arrange its children?")
     )
 )
 

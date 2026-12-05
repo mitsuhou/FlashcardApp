@@ -150,9 +150,16 @@ fun FlashcardNavHost(
                     minActiveState = Lifecycle.State.RESUMED
                 )
                 val returnToSetList: () -> Unit = {
-                    if (navController.currentBackStackEntry == entry && !navController.popBackStack()) {
-                        navController.navigate("$SET_LIST_ROUTE/$routeProfileId") {
-                            popUpTo(navController.graph.id) { inclusive = true }
+                    if (navController.currentBackStackEntry == entry) {
+                        val popped = if (navController.previousBackStackEntry == null) {
+                            false
+                        } else {
+                            navController.popBackStack()
+                        }
+                        if (!popped) {
+                            navController.navigate("$SET_LIST_ROUTE/$routeProfileId") {
+                                popUpTo(navController.graph.id) { inclusive = true }
+                            }
                         }
                     }
                 }

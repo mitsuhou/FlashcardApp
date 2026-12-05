@@ -143,5 +143,25 @@ and approved starting Phase 4 with T027.
 | JVM unit tests | 20/20 passed, 0 skipped. Five [ProfileViewModel tests](../../app/src/test/java/com/example/flashcardapp/ui/profile/ProfileViewModelTest.kt) cover loading, read retry and restoration, explicit selection after creation, retry of the same ID after a selection failure, rename feedback and one-survivor recovery. |
 | Instrumentation tests | 27/27 passed, 0 skipped on WayDroid x86_64, Android 13 (API 33). Four [Compose navigation tests](../../app/src/androidTest/java/com/example/flashcardapp/ui/profile/ProfileNavigationTest.kt) verify first-run creation and selection, retry into the saved profile, explicit choice after deleting the active profile, and Back leaving the foreground after a switch with the previous stack cleared. |
 
+### Phase 4 v3.0 checkpoint
+
+**Verification passed on 2026-12-05.** T027–T032 are approved. T033 and the
+Phase 4 checkpoint await user approval.
+
+```sh
+./gradlew :app:assembleDebug :app:testDebugUnitTest :app:processReleaseMainManifest :app:connectedDebugAndroidTest --offline
+```
+
+| Check | Result |
+| --- | --- |
+| Build and release manifest | The debug APK built. The merged release manifest sets `allowBackup="false"` and declares no network or shared-storage permissions. |
+| JVM unit tests | 20/20 passed with zero skipped. The existing validation and review rule tests cover the detailed boundaries. |
+| Instrumentation tests | 30/30 passed with zero skipped on WayDroid x86_64, Android 13 (API 33). This includes the approved Phase 2 Room and DataStore tests. |
+| Owned library and routes | The populated Set List showed only the active profile's set. A foreign Set Detail and stale or foreign Editor destinations returned to the active profile's list. |
+| Editor validation and draft | A blank card face disabled Save. An injected write failure preserved the edited faces, which survived simulated Compose state restoration. The next save updated Room and returned to the originating Set Detail. |
+| Local-day refresh | A future card showed zero eligible before the date change. With a test-process time-zone change and activity resume, Set Detail and Set List showed one eligible. The saved card, due date and seeded review counts stayed the same. |
+
+[Phase 4 Compose tests](../../app/src/androidTest/java/com/example/flashcardapp/ui/library/LibraryNavigationTest.kt)
+
 Record later phase checkpoints here as they are verified. Final acceptance includes the
 offline demo results for SC-01–SC-06 with orientation, font scale, measurements and any defects.
