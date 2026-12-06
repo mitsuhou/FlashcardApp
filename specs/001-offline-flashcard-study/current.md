@@ -1,21 +1,21 @@
 # FlashcardApp MVP status
 
-**2026-12-05 · Scope v3.0 · Phase 4 in progress.** The tracker shows **32 of 39 tasks
-verified and approved**. The 7 remaining tasks are T033–T039 in Phases 4–6.
+**2026-12-06 · Scope v3.0 · Phase 4 complete.** The tracker shows **33 of 39 tasks
+verified and approved**. The 6 remaining tasks are T034–T039 in Phases 5–6.
 [Implementation tasks](tasks.md)
 
-The user approved **T032**, the Editor ViewModel and navigation.
-**T033**, the Phase 4 checkpoint, passed verification and awaits user approval.
+The user approved **T033** and the **Phase 4 checkpoint**. Phase 5 awaits explicit approval
+to start.
 
 | Phase | ID range | Total | Verified and approved | Pending |
 | --- | --- | ---: | ---: | --- |
 | 1 · Project setup and shared configuration | T001–T005 | 5 | 5 | None |
 | 2 · Database, repositories and shared foundations | T006–T023 | 18 | 18 | None |
 | 3 · Local Profiles & Navigation | T024–T026 | 3 | 3 | None |
-| 4 · Study Sets & Flashcards | T027–T033 | 7 | 6 | T033 (1) |
+| 4 · Study Sets & Flashcards | T027–T033 | 7 | 7 | None |
 | 5 · Graded Study & Summary | T034–T037 | 4 | 0 | T034–T037 (4) |
 | 6 · Final Verification & Offline Demo | T038–T039 | 2 | 0 | T038–T039 (2) |
-| **Total** | **T001–T039** | **39** | **32** | **7** |
+| **Total** | **T001–T039** | **39** | **33** | **6** |
 
 ## Evidence and remaining work
 
@@ -97,6 +97,7 @@ The user approved **T032**, the Editor ViewModel and navigation.
   instrumentation tests passed, with zero skipped. The three new Compose tests covered
   owned sets and stale routes, invalid input and draft restoration with save and return,
   and next-day eligibility refresh with the saved schedule and review counts preserved.
+  The user approved T033 and closed Phase 4 on 2026-12-06.
   [Phase 4 verification](quickstart.md#phase-4-v30-checkpoint)
 
 Follow the approved screen pattern for future wiring. Declare the sealed UI state alongside
