@@ -98,4 +98,12 @@
     <string name="graded_study_exit_title">End this session?</string>
     <string name="graded_study_exit_message">Some cards are still unrated. Exit to see your results so far.</string>
     <string name="graded_study_continue">Keep going</string>
+    <string name="review_summary_title">Review summary</string>
+    <string name="review_summary_reviewed">Reviewed</string>
+    <string name="review_summary_remembered">Remembered</string>
+    <string name="review_summary_forgot">Forgot</string>
+    <string name="review_summary_recall">Recall</string>
+    <string name="review_summary_count">%1$d</string>
+    <string name="review_summary_percent">%1$d%%</string>
+    <string name="review_summary_done">Done</string>
 </resources>

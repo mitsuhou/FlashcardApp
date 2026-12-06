@@ -1,10 +1,10 @@
 # FlashcardApp MVP status
 
-**2026-12-06 · Scope v3.0 · Phase 5 in progress.** The tracker shows **34 of 39 tasks
-verified and approved**. The 5 remaining tasks are T035–T039 in Phases 5–6.
+**2026-12-06 · Scope v3.0 · Phase 5 in progress.** The tracker shows **35 of 39 tasks
+verified and approved**. The 4 remaining tasks are T036–T039 in Phases 5–6.
 [Implementation tasks](tasks.md)
 
-The user approved **T034** and authorized **T035**.
+The user approved **T035** and authorized the **T036 Review Summary UI**.
 
 | Phase | ID range | Total | Verified and approved | Pending |
 | --- | --- | ---: | ---: | --- |
@@ -12,9 +12,9 @@ The user approved **T034** and authorized **T035**.
 | 2 · Database, repositories and shared foundations | T006–T023 | 18 | 18 | None |
 | 3 · Local Profiles & Navigation | T024–T026 | 3 | 3 | None |
 | 4 · Study Sets & Flashcards | T027–T033 | 7 | 7 | None |
-| 5 · Graded Study & Summary | T034–T037 | 4 | 1 | T035–T037 (3) |
+| 5 · Graded Study & Summary | T034–T037 | 4 | 2 | T036–T037 (2) |
 | 6 · Final Verification & Offline Demo | T038–T039 | 2 | 0 | T038–T039 (2) |
-| **Total** | **T001–T039** | **39** | **34** | **5** |
+| **Total** | **T001–T039** | **39** | **35** | **4** |
 
 ## Evidence and remaining work
 
@@ -106,7 +106,12 @@ The user approved **T034** and authorized **T035**.
   existing instrumentation tests on WayDroid Android 13 (API 33). Five temporary checks
   also passed with zero skipped. They verified frozen slots, read-only review, save rollback
   and retry, empty starts, immediate review results, and recovery from summary read failures.
-  The temporary sources were removed. T035 awaits approval.
+  The temporary sources were removed. The user approved T035.
+- **T036 UI:** The stateless Review Summary and its rated, zero-rating and landscape
+  previews compiled. The offline debug build, all 20 JVM tests and 32 instrumentation
+  tests passed on WayDroid Android 13 (API 33), with zero skipped. The two temporary
+  Compose checks verified the totals, optional recall percentage and Done callback.
+  Review Summary UI approval is pending before wiring starts.
 
 Follow the approved screen pattern for future wiring. Declare the sealed UI state alongside
 its screen and use the same state-based entry point for previews and live content. Map write
