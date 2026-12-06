@@ -4,7 +4,7 @@
 verified and approved**. The 4 remaining tasks are T036–T039 in Phases 5–6.
 [Implementation tasks](tasks.md)
 
-The user approved **T035** and authorized the **T036 Review Summary UI**.
+The user approved the **T036 Review Summary UI** and authorized the wiring portion of T036.
 
 | Phase | ID range | Total | Verified and approved | Pending |
 | --- | --- | ---: | ---: | --- |
@@ -111,7 +111,13 @@ The user approved **T035** and authorized the **T036 Review Summary UI**.
   previews compiled. The offline debug build, all 20 JVM tests and 32 instrumentation
   tests passed on WayDroid Android 13 (API 33), with zero skipped. The two temporary
   Compose checks verified the totals, optional recall percentage and Done callback.
-  Review Summary UI approval is pending before wiring starts.
+  The user approved the Review Summary UI.
+- **T036 wiring:** Both study actions use the owned Set Detail and return to it from the
+  shared summary. The offline debug build, all 20 JVM tests and 36 instrumentation tests
+  passed on WayDroid Android 13 (API 33), with zero skipped. Six temporary Compose checks
+  covered the exact return route, Back during saving, future-only read-only review,
+  simulated state restoration, zero-rating exit, eligibility recheck, queue read failure,
+  and foreign route fallback. The temporary sources were removed. T036 awaits approval.
 
 Follow the approved screen pattern for future wiring. Declare the sealed UI state alongside
 its screen and use the same state-based entry point for previews and live content. Map write

@@ -85,7 +85,6 @@ class GradedStudyViewModel(
 
     fun finishSession() {
         val state = _uiState.value
-        if (currentCard == null) return
         if (state is GradedStudyUiState.Ready && state.gradeStatus == StudyGradeStatus.Saving) return
         if (finishing) {
             if (state == GradedStudyUiState.Error) {
@@ -93,7 +92,12 @@ class GradedStudyViewModel(
             }
             return
         }
-        loadSummary()
+        if (currentCard == null) {
+            finishing = true
+            _uiState.value = GradedStudyUiState.Closed
+        } else {
+            loadSummary()
+        }
     }
 
     private fun recordReviewGrade(grade: ReviewGrade) {

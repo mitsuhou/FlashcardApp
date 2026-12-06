@@ -47,6 +47,9 @@
     <string name="set_detail_edit_card">Edit</string>
     <string name="set_detail_empty">No cards yet. Add a card to start studying.</string>
     <string name="set_detail_no_eligible_cards">No cards are ready to study.</string>
+    <string name="set_detail_no_study_cards">No cards are available for this session.</string>
+    <string name="set_detail_checking_cards">Checking cards…</string>
+    <string name="set_detail_study_start_failed">Couldn’t start the session. Try again.</string>
     <string name="set_detail_next_review">Next review: %1$s</string>
     <string name="set_detail_delete_title">Delete set?</string>
     <string name="set_detail_delete_message">Deleting “%1$s” also removes its cards and their review history.</string>

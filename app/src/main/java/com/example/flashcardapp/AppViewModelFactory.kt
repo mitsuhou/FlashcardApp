@@ -10,6 +10,7 @@ import com.example.flashcardapp.ui.library.EditorViewModel
 import com.example.flashcardapp.ui.library.SetDetailViewModel
 import com.example.flashcardapp.ui.library.SetListViewModel
 import com.example.flashcardapp.ui.profile.ProfileViewModel
+import com.example.flashcardapp.ui.study.GradedStudyViewModel
 
 object AppViewModelFactory {
     val Factory: ViewModelProvider.Factory = viewModelFactory {
@@ -32,6 +33,12 @@ object AppViewModelFactory {
             EditorViewModel(
                 createSavedStateHandle(),
                 flashcardApplication().container.libraryRepository
+            )
+        }
+        initializer {
+            GradedStudyViewModel(
+                savedStateHandle = createSavedStateHandle(),
+                reviewRepository = flashcardApplication().container.reviewRepository
             )
         }
     }

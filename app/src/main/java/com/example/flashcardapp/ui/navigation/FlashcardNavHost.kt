@@ -1,5 +1,6 @@
 package com.example.flashcardapp.ui.navigation
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -29,17 +30,26 @@ import com.example.flashcardapp.ui.library.SetDetailUiState
 import com.example.flashcardapp.ui.library.SetDetailViewModel
 import com.example.flashcardapp.ui.library.SetListScreen
 import com.example.flashcardapp.ui.library.SetListViewModel
+import com.example.flashcardapp.ui.library.StudyStartState
 import com.example.flashcardapp.ui.profile.ProfileScreen
 import com.example.flashcardapp.ui.profile.ProfileUiState
 import com.example.flashcardapp.ui.profile.ProfileViewModel
+import com.example.flashcardapp.ui.study.GradedStudyScreen
+import com.example.flashcardapp.ui.study.GradedStudyUiState
+import com.example.flashcardapp.ui.study.GradedStudyViewModel
+import com.example.flashcardapp.ui.study.ReviewSummaryScreen
+import com.example.flashcardapp.ui.study.STUDY_MODE_ARG
+import com.example.flashcardapp.ui.study.StudyMode
 
 private const val PROFILES_ROUTE = "profiles"
 private const val SET_LIST_ROUTE = "set_list"
 private const val SET_DETAIL_ROUTE = "set_detail"
+private const val SET_DETAIL_DESTINATION = "$SET_DETAIL_ROUTE/{$PROFILE_ID_ARG}/{$SET_ID_ARG}"
 private const val CREATE_SET_ROUTE = "create_set"
 private const val EDIT_SET_ROUTE = "edit_set"
 private const val CREATE_CARD_ROUTE = "create_card"
 private const val EDIT_CARD_ROUTE = "edit_card"
+private const val GRADED_STUDY_ROUTE = "graded_study"
 
 @Composable
 fun FlashcardNavHost(
@@ -135,7 +145,7 @@ fun FlashcardNavHost(
             }
         }
         composable(
-            route = "$SET_DETAIL_ROUTE/{$PROFILE_ID_ARG}/{$SET_ID_ARG}",
+            route = SET_DETAIL_DESTINATION,
             arguments = listOf(
                 navArgument(PROFILE_ID_ARG) { type = NavType.LongType },
                 navArgument(SET_ID_ARG) { type = NavType.LongType }
@@ -166,6 +176,20 @@ fun FlashcardNavHost(
                 if (setDetailUiState == SetDetailUiState.Unavailable) {
                     LaunchedEffect(entry) { returnToSetList() }
                 } else {
+                    val details = setDetailUiState as? SetDetailUiState.Ready
+                    val studyStart = details?.studyStart
+                    if (studyStart is StudyStartState.Ready) {
+                        LaunchedEffect(entry, studyStart) {
+                            setDetailViewModel.consumeStudyStart()
+                            if (navController.currentBackStackEntry == entry) {
+                                navController.navigate(
+                                    "$GRADED_STUDY_ROUTE/$routeProfileId/$routeSetId/${studyStart.mode.name}"
+                                ) {
+                                    launchSingleTop = true
+                                }
+                            }
+                        }
+                    }
                     SetDetailScreen(
                         uiState = setDetailUiState,
                         onBack = returnToSetList,
@@ -186,11 +210,27 @@ fun FlashcardNavHost(
                             }
                         },
                         onDeleteSet = setDetailViewModel::deleteSet,
-                        onStartStudy = {},
-                        onStartReview = {}
+                        onStartStudy = { setDetailViewModel.prepareStudy(StudyMode.Study) },
+                        onStartReview = { setDetailViewModel.prepareStudy(StudyMode.Review) }
                     )
                 }
             }
+        }
+
+        composable(
+            route = "$GRADED_STUDY_ROUTE/{$PROFILE_ID_ARG}/{$SET_ID_ARG}/{$STUDY_MODE_ARG}",
+            arguments = listOf(
+                navArgument(PROFILE_ID_ARG) { type = NavType.LongType },
+                navArgument(SET_ID_ARG) { type = NavType.LongType },
+                navArgument(STUDY_MODE_ARG) { type = NavType.StringType }
+            )
+        ) { entry ->
+            GradedStudyDestination(
+                entry = entry,
+                profileUiState = uiState,
+                navController = navController,
+                viewModelFactory = viewModelFactory
+            )
         }
 
         composable(
@@ -247,6 +287,58 @@ fun FlashcardNavHost(
                 viewModelFactory = viewModelFactory
             )
         }
+    }
+}
+
+@Composable
+private fun GradedStudyDestination(
+    entry: NavBackStackEntry,
+    profileUiState: ProfileUiState,
+    navController: NavHostController,
+    viewModelFactory: ViewModelProvider.Factory
+) {
+    val activeProfileId = (profileUiState as? ProfileUiState.Ready)?.activeProfileId
+    val profileId = entry.arguments?.getLong(PROFILE_ID_ARG)
+    val setId = entry.arguments?.getLong(SET_ID_ARG)
+    if (profileId == null || profileId != activeProfileId || setId == null) return
+
+    fun returnToSetDetail() {
+        if (navController.currentBackStackEntry != entry) return
+        val previous = navController.previousBackStackEntry
+        val previousArgs = previous?.arguments
+        val previousIsOrigin = previous?.destination?.route == SET_DETAIL_DESTINATION &&
+            previousArgs != null && previousArgs.getLong(PROFILE_ID_ARG) == profileId &&
+            previousArgs.getLong(SET_ID_ARG) == setId
+        if (!previousIsOrigin || !navController.popBackStack()) {
+            navController.navigate("$SET_DETAIL_ROUTE/$profileId/$setId") {
+                popUpTo(entry.destination.id) { inclusive = true }
+            }
+        }
+    }
+    val mode = entry.arguments?.getString(STUDY_MODE_ARG)
+    if (StudyMode.entries.none { it.name == mode }) {
+        LaunchedEffect(entry) { returnToSetDetail() }
+        return
+    }
+
+    val studyViewModel: GradedStudyViewModel = viewModel(factory = viewModelFactory)
+    val studyUiState by studyViewModel.uiState.collectAsStateWithLifecycle()
+    when (val state = studyUiState) {
+        GradedStudyUiState.Empty, GradedStudyUiState.Closed -> {
+            LaunchedEffect(entry, state) { returnToSetDetail() }
+        }
+        is GradedStudyUiState.Finished -> {
+            BackHandler(onBack = ::returnToSetDetail)
+            ReviewSummaryScreen(counts = state.counts, onDone = ::returnToSetDetail)
+        }
+        else -> GradedStudyScreen(
+            mode = studyViewModel.mode,
+            uiState = state,
+            onFlip = studyViewModel::flip,
+            onGrade = studyViewModel::rate,
+            onRetry = studyViewModel::retry,
+            onExit = studyViewModel::finishSession
+        )
     }
 }
 
