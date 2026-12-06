@@ -35,6 +35,14 @@ interface ReviewDao {
     suspend fun getEligibleCardIds(profileId: Long, setId: Long, today: Long): List<Long>
 
     @Query("""
+        SELECT c.id FROM flashcards AS c
+        JOIN study_sets AS s ON s.id = c.setId
+        WHERE s.ownerId = :profileId AND s.id = :setId
+        ORDER BY c.createdAt, c.id
+    """)
+    suspend fun getAllCardIds(profileId: Long, setId: Long): List<Long>
+
+    @Query("""
         SELECT c.* FROM flashcards AS c
         JOIN study_sets AS s ON s.id = c.setId
         WHERE s.ownerId = :profileId AND s.id = :setId AND c.id = :cardId

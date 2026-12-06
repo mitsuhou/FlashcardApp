@@ -18,6 +18,12 @@ class ReviewRepository(private val reviewDao: ReviewDao) {
     suspend fun getEligibleCardIds(profileId: Long, setId: Long, today: LocalDate): List<Long> =
         reviewDao.getEligibleCardIds(profileId, setId, today.toEpochDay())
 
+    suspend fun getAllCardIds(profileId: Long, setId: Long): List<Long> =
+        reviewDao.getAllCardIds(profileId, setId)
+
+    suspend fun getCard(profileId: Long, setId: Long, cardId: Long): Flashcard? =
+        reviewDao.getCard(profileId, setId, cardId)
+
     suspend fun getEligibleCard(
         profileId: Long,
         setId: Long,

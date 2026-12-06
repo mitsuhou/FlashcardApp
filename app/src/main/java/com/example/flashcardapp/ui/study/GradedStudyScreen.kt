@@ -46,6 +46,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.example.flashcardapp.R
+import com.example.flashcardapp.data.local.SessionCounts
 import com.example.flashcardapp.domain.ReviewGrade
 import com.example.flashcardapp.ui.theme.FlashcardAppTheme
 import com.example.flashcardapp.ui.theme.Forgot
@@ -61,6 +62,9 @@ enum class StudyGradeStatus { Idle, Saving, Failed }
 sealed interface GradedStudyUiState {
     object Loading : GradedStudyUiState
     object Error : GradedStudyUiState
+    object Empty : GradedStudyUiState
+    object Closed : GradedStudyUiState
+    data class Finished(val counts: SessionCounts) : GradedStudyUiState
     data class Ready(
         val cardText: String,
         val face: StudyCardFace,
@@ -144,6 +148,9 @@ fun GradedStudyScreen(
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 when (uiState) {
+                    GradedStudyUiState.Empty,
+                    GradedStudyUiState.Closed,
+                    is GradedStudyUiState.Finished -> Unit
                     GradedStudyUiState.Loading -> StudyProgress(R.string.graded_study_loading)
                     GradedStudyUiState.Error -> {
                         Text(stringResource(R.string.graded_study_read_failed))

@@ -1,10 +1,10 @@
 # FlashcardApp MVP status
 
-**2026-12-06 · Scope v3.0 · Phase 5 in progress.** The tracker shows **33 of 39 tasks
-verified and approved**. The 6 remaining tasks are T034–T039 in Phases 5–6.
+**2026-12-06 · Scope v3.0 · Phase 5 in progress.** The tracker shows **34 of 39 tasks
+verified and approved**. The 5 remaining tasks are T035–T039 in Phases 5–6.
 [Implementation tasks](tasks.md)
 
-The user approved **T033** and the **Phase 4 checkpoint**, then authorized **T034**.
+The user approved **T034** and authorized **T035**.
 
 | Phase | ID range | Total | Verified and approved | Pending |
 | --- | --- | ---: | ---: | --- |
@@ -12,9 +12,9 @@ The user approved **T033** and the **Phase 4 checkpoint**, then authorized **T03
 | 2 · Database, repositories and shared foundations | T006–T023 | 18 | 18 | None |
 | 3 · Local Profiles & Navigation | T024–T026 | 3 | 3 | None |
 | 4 · Study Sets & Flashcards | T027–T033 | 7 | 7 | None |
-| 5 · Graded Study & Summary | T034–T037 | 4 | 0 | T034–T037 (4) |
+| 5 · Graded Study & Summary | T034–T037 | 4 | 1 | T035–T037 (3) |
 | 6 · Final Verification & Offline Demo | T038–T039 | 2 | 0 | T038–T039 (2) |
-| **Total** | **T001–T039** | **39** | **33** | **6** |
+| **Total** | **T001–T039** | **39** | **34** | **5** |
 
 ## Evidence and remaining work
 
@@ -100,8 +100,13 @@ The user approved **T033** and the **Phase 4 checkpoint**, then authorized **T03
   [Phase 4 verification](quickstart.md#phase-4-v30-checkpoint)
 - **T034:** The Graded Study UI for both modes and eight themed previews compiled in the
   debug build. All 20 JVM tests passed with zero skipped. The specified foreground and
-  background color pairs range from 5.39:1 to 17.34:1. The previews await visual review and
-  explicit UI approval. T034 is pending approval.
+  background color pairs range from 5.39:1 to 17.34:1. The user approved the Graded Study UI.
+- **T035:** The study ViewModel reads its mode from the route arguments and loads its queue
+  on initialization. The offline debug build passed, along with 20 JVM tests and all 30
+  existing instrumentation tests on WayDroid Android 13 (API 33). Five temporary checks
+  also passed with zero skipped. They verified frozen slots, read-only review, save rollback
+  and retry, empty starts, immediate review results, and recovery from summary read failures.
+  The temporary sources were removed. T035 awaits approval.
 
 Follow the approved screen pattern for future wiring. Declare the sealed UI state alongside
 its screen and use the same state-based entry point for previews and live content. Map write
