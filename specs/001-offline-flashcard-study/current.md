@@ -1,10 +1,10 @@
 # FlashcardApp MVP status
 
-**2026-12-06 · Scope v3.0 · Phase 5 in progress.** The tracker shows **35 of 39 tasks
-verified and approved**. The 4 remaining tasks are T036–T039 in Phases 5–6.
+**2026-12-06 · Scope v3.0 · Phase 5 in progress.** The tracker shows **36 of 39 tasks
+verified and approved**. The 3 remaining tasks are T037–T039 in Phases 5–6.
 [Implementation tasks](tasks.md)
 
-The user approved the **T036 Review Summary UI** and authorized the wiring portion of T036.
+The user approved **T036** and authorized **T037**.
 
 | Phase | ID range | Total | Verified and approved | Pending |
 | --- | --- | ---: | ---: | --- |
@@ -12,9 +12,9 @@ The user approved the **T036 Review Summary UI** and authorized the wiring porti
 | 2 · Database, repositories and shared foundations | T006–T023 | 18 | 18 | None |
 | 3 · Local Profiles & Navigation | T024–T026 | 3 | 3 | None |
 | 4 · Study Sets & Flashcards | T027–T033 | 7 | 7 | None |
-| 5 · Graded Study & Summary | T034–T037 | 4 | 2 | T036–T037 (2) |
+| 5 · Graded Study & Summary | T034–T037 | 4 | 3 | T037 (1) |
 | 6 · Final Verification & Offline Demo | T038–T039 | 2 | 0 | T038–T039 (2) |
-| **Total** | **T001–T039** | **39** | **35** | **4** |
+| **Total** | **T001–T039** | **39** | **36** | **3** |
 
 ## Evidence and remaining work
 
@@ -117,7 +117,14 @@ The user approved the **T036 Review Summary UI** and authorized the wiring porti
   passed on WayDroid Android 13 (API 33), with zero skipped. Six temporary Compose checks
   covered the exact return route, Back during saving, future-only read-only review,
   simulated state restoration, zero-rating exit, eligibility recheck, queue read failure,
-  and foreign route fallback. The temporary sources were removed. T036 awaits approval.
+  and foreign route fallback. The temporary sources were removed. After the final wiring
+  review, the debug build, 20 JVM tests and 30 existing instrumentation tests passed again.
+  The user approved T036.
+- **T037:** The offline debug build passed. All 24 JVM and 35 instrumentation tests passed,
+  with zero skipped, on the JVM and WayDroid Android 13 (API 33), respectively. Four new
+  ViewModel tests and five new Compose tests cover both modes, rollback and retry,
+  read-only review, empty entry and summary return. T037 and the Phase 5 checkpoint await
+  approval. [Phase 5 verification](quickstart.md#phase-5-v30-checkpoint)
 
 Follow the approved screen pattern for future wiring. Declare the sealed UI state alongside
 its screen and use the same state-based entry point for previews and live content. Map write

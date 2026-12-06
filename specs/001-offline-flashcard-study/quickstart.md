@@ -163,5 +163,23 @@ checkpoint on 2026-12-06, closing T027–T033.
 
 [Phase 4 Compose tests](../../app/src/androidTest/java/com/example/flashcardapp/ui/library/LibraryNavigationTest.kt)
 
+### Phase 5 v3.0 checkpoint
+
+**Verification passed on 2026-12-06.** T034–T036 are approved. T037 and the Phase 5
+checkpoint await user approval.
+
+```sh
+./gradlew :app:assembleDebug :app:testDebugUnitTest :app:connectedDebugAndroidTest --offline
+```
+
+| Check | Result |
+| --- | --- |
+| Debug build | The debug APK built successfully. |
+| JVM tests | 24/24 passed with zero skipped. Four [study ViewModel tests](../../app/src/test/java/com/example/flashcardapp/ui/study/GradedStudyViewModelTest.kt) cover frozen slots, skipped and later cards, reveal gating, read-only ratings, save failure and same-session retry, and empty queues. |
+| Instrumentation tests | 35/35 passed with zero skipped on WayDroid x86_64, Android 13 (API 33). The run included the approved Phase 2 Room and DataStore tests and five new [study navigation tests](../../app/src/androidTest/java/com/example/flashcardapp/ui/study/StudyNavigationTest.kt). |
+| Start study | Simulated Compose state restoration kept the revealed card and triggered no grade. A held save blocked ratings, Exit and Back. A forced schedule-update failure rolled back the log and schedule. Retry and a second rating produced 50% recall, and Done returned to the originating Set Detail with the ungraded card still eligible. |
+| Start review | Eligible and future cards appeared in creation-time and ID order. The summary used session ratings. The cards and all review log rows matched their original values after Done. A future-only set let the learner start Review and finish with zero ratings and no recall percentage. |
+| Empty entry | An empty set offered Add card. A local-day change that made a card ineligible kept Start study on Set Detail with an explanation. |
+
 Record later phase checkpoints here as they are verified. Final acceptance includes the
 offline demo results for SC-01–SC-06 with orientation, font scale, measurements and any defects.
