@@ -80,4 +80,22 @@
     <string name="editor_delete_title">Delete card?</string>
     <string name="editor_delete_card">Delete card</string>
     <string name="editor_delete_message">Deleting “%1$s” also removes its review history.</string>
+    <string name="graded_study_title">Study</string>
+    <string name="graded_study_review_title">Review</string>
+    <string name="graded_study_front">Front</string>
+    <string name="graded_study_back">Back</string>
+    <string name="graded_study_flip">Flip</string>
+    <string name="graded_study_position">Card %1$d of %2$d</string>
+    <string name="graded_study_rated">Rated %1$d</string>
+    <string name="graded_study_remembered">✓ Remembered</string>
+    <string name="graded_study_forgot">✕ Forgot</string>
+    <string name="graded_study_loading">Loading cards…</string>
+    <string name="graded_study_read_failed">Couldn’t load the cards.</string>
+    <string name="graded_study_saving">Saving rating…</string>
+    <string name="graded_study_save_failed">Couldn’t save the rating.</string>
+    <string name="graded_study_retry">Retry</string>
+    <string name="graded_study_exit">Exit</string>
+    <string name="graded_study_exit_title">End this session?</string>
+    <string name="graded_study_exit_message">Some cards are still unrated. Exit to see your results so far.</string>
+    <string name="graded_study_continue">Keep going</string>
 </resources>

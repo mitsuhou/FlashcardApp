@@ -1,11 +1,10 @@
 # FlashcardApp MVP status
 
-**2026-12-06 · Scope v3.0 · Phase 4 complete.** The tracker shows **33 of 39 tasks
+**2026-12-06 · Scope v3.0 · Phase 5 in progress.** The tracker shows **33 of 39 tasks
 verified and approved**. The 6 remaining tasks are T034–T039 in Phases 5–6.
 [Implementation tasks](tasks.md)
 
-The user approved **T033** and the **Phase 4 checkpoint**. Phase 5 awaits explicit approval
-to start.
+The user approved **T033** and the **Phase 4 checkpoint**, then authorized **T034**.
 
 | Phase | ID range | Total | Verified and approved | Pending |
 | --- | --- | ---: | ---: | --- |
@@ -99,6 +98,10 @@ to start.
   and next-day eligibility refresh with the saved schedule and review counts preserved.
   The user approved T033 and closed Phase 4 on 2026-12-06.
   [Phase 4 verification](quickstart.md#phase-4-v30-checkpoint)
+- **T034:** The Graded Study UI for both modes and eight themed previews compiled in the
+  debug build. All 20 JVM tests passed with zero skipped. The specified foreground and
+  background color pairs range from 5.39:1 to 17.34:1. The previews await visual review and
+  explicit UI approval. T034 is pending approval.
 
 Follow the approved screen pattern for future wiring. Declare the sealed UI state alongside
 its screen and use the same state-based entry point for previews and live content. Map write

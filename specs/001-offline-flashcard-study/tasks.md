@@ -67,8 +67,8 @@ order. Verify owned routes, field validation, counts and saved dates.
 - [X] T032 [US2] After T031 approval, implement `app/src/main/java/com/example/flashcardapp/ui/library/EditorViewModel.kt` for scoped reads, shared validation and set/card writes, using the canonical field rules in [data-model.md](data-model.md#validation-and-mutations) for `StudySet.name`, `StudySet.description`, `Flashcard.front` and `Flashcard.back`. Register it in `AppViewModelFactory.kt` with `createSavedStateHandle()` for route IDs. Connect set and card create/edit routes in `ui/navigation/FlashcardNavHost.kt`. Return to the valid parent after save or discard, and fall back to the validated Set List or profile selector when the target or parent is stale or outside the active profile (FR-02, FR-04, FR-05, FR-12, UI-05).
 - [X] T033 [US2] Write and run Phase 4 Compose tests in `app/src/androidTest/java/com/example/flashcardapp/ui/library/`. Exercise the live scoped Set List, stale routes, one invalid editor input, save/return, draft preservation and count refresh on a new local day without a Room write. Use Phase 2 storage tests for field boundaries and cascades. Record the checkpoint before requesting Phase 5 approval (SC-01, SC-02, SC-03, SC-05).
 
-**Checkpoint approved on 2026-12-06.** Phase 4 is complete. Phase 5 awaits explicit
-approval to start. [Phase 4 verification](quickstart.md#phase-4-v30-checkpoint)
+**Checkpoint approved on 2026-12-06.** Phase 4 is complete.
+[Phase 4 verification](quickstart.md#phase-4-v30-checkpoint)
 
 ## Phase 5 — Graded Study & Summary
 

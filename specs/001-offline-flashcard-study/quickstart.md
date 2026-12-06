@@ -146,7 +146,7 @@ and approved starting Phase 4 with T027.
 ### Phase 4 v3.0 checkpoint
 
 **Verification passed on 2026-12-05.** The user approved T033 and the Phase 4
-checkpoint on 2026-12-06, closing T027–T033. Phase 5 awaits explicit approval to start.
+checkpoint on 2026-12-06, closing T027–T033.
 
 ```sh
 ./gradlew :app:assembleDebug :app:testDebugUnitTest :app:processReleaseMainManifest :app:connectedDebugAndroidTest --offline
