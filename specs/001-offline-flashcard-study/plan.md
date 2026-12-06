@@ -15,7 +15,7 @@ The whole journey works offline. The [constitution](../../.specify/memory/consti
 | UI | Kotlin, Compose Material 3 and one Navigation Compose host. Review stateless screen content and themed previews first. After approval, bind immutable ViewModel StateFlow with lifecycle-aware collection. A shared editor handles sets and cards. |
 | Data | Four Room tables, one Preferences DataStore for selected profile, three repositories with direct DAO injection and one Application-owned AppContainer. Use the standard ViewModel factory. |
 | Scope and dates | Repository calls capture profileId. Study reads, grade writes and committed session counts require setId. The local day drives eligibility and scheduling for Start study. Start review uses set-scoped reads and keeps results in memory. |
-| Verification | Pure JVM rules, Room integration, representative Compose tests, a debug build and a short offline walkthrough. Use the current development device and a brief API 24 compatibility check. |
+| Verification | Pure JVM rules, Room integration, representative Compose tests, a debug build and a short offline walkthrough. For T038, run device checks exclusively on WayDroid Android 13 (API 33) and inspect the minSdk and desugaring configuration. The user waived the live API 24 calendar smoke on 2026-12-07. The Phase 1 API 24 starter launch remains historical evidence. |
 
 The [research record](research.md) explains reference choices and the [data model](data-model.md)
 defines table constraints, repository boundaries and the development reset.
@@ -108,7 +108,7 @@ stop for UI approval before its integration portion starts.
 | 3 · Local Profiles & Navigation (US3) | T024–T026 | 2 | Approve Profile UI, then wire and test validated selection, recovery and Back isolation with the Set List placeholder. |
 | 4 · Study Sets & Flashcards (US2) | T027–T033 | 3 | Approve each of Set List, Set Detail and the shared editor before its wiring. Verify CRUD/validation, saved dates, count refresh and stale routes. |
 | 5 · Graded Study & Summary (US1) | T034–T037 | 4 | Approve Graded Study UI before its ViewModel, and Review Summary UI before wiring. Verify scheduled grading and retry, review of future cards with unchanged Room data, and return to the originating set. |
-| 6 · Final Verification & Offline Demo | T038–T039 | 5 | Debug build and full test suites, schema export, merged release manifest and API 24 smoke, then the offline demo, restart and accessibility evidence. |
+| 6 · Final Verification & Offline Demo | T038–T039 | 5 | Debug build and full test suites, schema export, merged release manifest, desugaring configuration and WayDroid API 33 schedule persistence, then the offline demo, restart and accessibility evidence. |
 
 Phases 1 and 2 are complete under the approved v3.0 baseline. The four-table v1 export is
 already verified. All three stories must pass before the demo. Per-task, UI and phase

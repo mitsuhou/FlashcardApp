@@ -1,10 +1,10 @@
 # FlashcardApp MVP status
 
-**2026-12-06 · Scope v3.0 · Phase 5 in progress.** The tracker shows **36 of 39 tasks
-verified and approved**. The 3 remaining tasks are T037–T039 in Phases 5–6.
+**2026-12-07 · Scope v3.0 · Phase 6 in progress.** The tracker shows **37 of 39 tasks
+verified and approved**. The two remaining tasks are T038 and T039.
 [Implementation tasks](tasks.md)
 
-The user approved **T036** and authorized **T037**.
+The user approved **T037** and the Phase 5 checkpoint and authorized **T038 only**.
 
 | Phase | ID range | Total | Verified and approved | Pending |
 | --- | --- | ---: | ---: | --- |
@@ -12,9 +12,9 @@ The user approved **T036** and authorized **T037**.
 | 2 · Database, repositories and shared foundations | T006–T023 | 18 | 18 | None |
 | 3 · Local Profiles & Navigation | T024–T026 | 3 | 3 | None |
 | 4 · Study Sets & Flashcards | T027–T033 | 7 | 7 | None |
-| 5 · Graded Study & Summary | T034–T037 | 4 | 3 | T037 (1) |
+| 5 · Graded Study & Summary | T034–T037 | 4 | 4 | None |
 | 6 · Final Verification & Offline Demo | T038–T039 | 2 | 0 | T038–T039 (2) |
-| **Total** | **T001–T039** | **39** | **36** | **3** |
+| **Total** | **T001–T039** | **39** | **37** | **2** |
 
 ## Evidence and remaining work
 
@@ -123,8 +123,18 @@ The user approved **T036** and authorized **T037**.
 - **T037:** The offline debug build passed. All 24 JVM and 35 instrumentation tests passed,
   with zero skipped, on the JVM and WayDroid Android 13 (API 33), respectively. Four new
   ViewModel tests and five new Compose tests cover both modes, rollback and retry,
-  read-only review, empty entry and summary return. T037 and the Phase 5 checkpoint await
-  approval. [Phase 5 verification](quickstart.md#phase-5-v30-checkpoint)
+  read-only review, empty entry and summary return. The user approved T037 and the Phase 5 checkpoint on 2026-12-07. [Phase 5 verification](quickstart.md#phase-5-v30-checkpoint)
+
+- **T038:** Offline debug assembly and the release manifest task succeeded. XML reports
+  confirmed 24/24 JVM tests and 35/35 instrumentation tests passed, with zero skipped,
+  failures or errors. All device checks ran on WayDroid x86_64, Android 13 (API 33),
+  model `WayDroid_x86_64_Device`, serial `192.168.240.112:5555`, build `TQ3A.230901.001`.
+  The four-table Room v1 export matched the model. The release manifest and both backup
+  rule files passed inspection. Gradle retains minSdk 24 and core library desugaring 2.1.5.
+  JVM tests verified the November 24 → November 27 schedule and WayDroid tests verified
+  Room persistence after reopen. The user waived the live API 24 calendar smoke.
+  T038 awaits approval. T039 awaits separate authorization.
+  [T038 verification](quickstart.md#t038-final-verification)
 
 Follow the approved screen pattern for future wiring. Declare the sealed UI state alongside
 its screen and use the same state-based entry point for previews and live content. Map write

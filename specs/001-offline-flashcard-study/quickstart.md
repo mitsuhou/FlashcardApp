@@ -47,17 +47,17 @@ four-table Room v1 schema.
 ```sh
 adb devices -l
 adb shell getprop ro.build.version.sdk
-./gradlew :app:assembleDebug :app:testDebugUnitTest :app:processReleaseMainManifest
-./gradlew :app:connectedDebugAndroidTest
+./gradlew :app:assembleDebug :app:testDebugUnitTest :app:processReleaseMainManifest --offline
+./gradlew :app:connectedDebugAndroidTest --offline
 ```
 
-Use a connected target reported as `device`. Check actual test cases and counts in
-`app/build/reports/tests/` and `app/build/reports/androidTests/connected/`.
+For T038, use only the connected WayDroid Android 13 (API 33) target reported as `device`.
+Count test cases, skips, failures and errors in the XML under `app/build/test-results/testDebugUnitTest/`
+and `app/build/outputs/androidTest-results/connected/debug/`.
 Inspect the four-table v1 JSON and merged manifest for release backup exclusions and
-unnecessary network or shared-storage permissions. For T038, run a short API 24 smoke of the
-implemented calendar path. With a stage-1 card rated Remembered on November 24 at a fixed
-local date, expect stage 2 and a November 27 due date after reopen. Record the device/API.
-The course device may be the same device or a separate one.
+unnecessary network or shared-storage permissions. Verify minSdk 24 and core library desugaring in the build configuration. Use the existing
+JVM rules for the November 24 rating and WayDroid Room tests for persistence after reopen.
+The user waived the live API 24 calendar smoke. The Phase 1 API 24 starter launch is historical evidence.
 
 ## Phase checkpoints
 
@@ -68,7 +68,7 @@ The course device may be the same device or a separate one.
 | 3 · T024–T026 | Profile UI, validated selection into the Set List route, recovery and Back after switching. |
 | 4 · T027–T033 | Owned Set List and Set Detail, the shared editor, validation and count refresh on a new local day. |
 | 5 · T034–T037 | Single-set study, answer reveal, save/retry, summary totals and return to Set Detail. |
-| 6 · T038–T039 | Debug build and suite results, merged manifest and API 24 smoke, plus the offline demo and accessibility observations. |
+| 6 · T038–T039 | Debug build and suite results, merged manifest, desugaring configuration and WayDroid API 33 calendar coverage, plus the offline demo and accessibility observations. |
 
 Record the relevant checks at each checkpoint and obtain approval before starting the next phase.
 
@@ -165,8 +165,8 @@ checkpoint on 2026-12-06, closing T027–T033.
 
 ### Phase 5 v3.0 checkpoint
 
-**Verification passed on 2026-12-06.** T034–T036 are approved. T037 and the Phase 5
-checkpoint await user approval.
+**Verification passed on 2026-12-06.** The user approved T037 and the Phase 5 checkpoint on
+2026-12-07, closing T034–T037 and authorizing Phase 6 to begin with T038 only.
 
 ```sh
 ./gradlew :app:assembleDebug :app:testDebugUnitTest :app:connectedDebugAndroidTest --offline
@@ -180,6 +180,25 @@ checkpoint await user approval.
 | Start study | Simulated Compose state restoration kept the revealed card and triggered no grade. A held save blocked ratings, Exit and Back. A forced schedule-update failure rolled back the log and schedule. Retry and a second rating produced 50% recall, and Done returned to the originating Set Detail with the ungraded card still eligible. |
 | Start review | Eligible and future cards appeared in creation-time and ID order. The summary used session ratings. The cards and all review log rows matched their original values after Done. A future-only set let the learner start Review and finish with zero ratings and no recall percentage. |
 | Empty entry | An empty set offered Add card. A local-day change that made a card ineligible kept Start study on Set Detail with an explanation. |
+
+### T038 final verification
+
+**Verified on 2026-12-07. T038 awaits user approval.** The sole connected target was
+`192.168.240.112:5555`, model `WayDroid_x86_64_Device`, product `lineage_waydroid_x86_64`,
+Android 13 (API 33), build `TQ3A.230901.001`. ADB reported state `device` and SDK `33`.
+
+| Check | Observed result |
+| --- | --- |
+| Offline build | Both Gradle commands in Prepare and build succeeded. Debug assembly and release manifest processing were up to date. The JVM suite was also explicitly rerun with the task option `--rerun`. |
+| XML test reports | The five JVM XML files contained 24 passing cases. The connected XML contained 35 passing cases on WayDroid. Both suite totals and individual cases showed 0 skipped, 0 failures and 0 errors. |
+| Room v1 export | The fields, nullability, keys and indexes matched the data model. `profiles`, `study_sets` and `flashcards` use autoincrement integer IDs. The three parent relationships cascade on deletion. `review_logs` uses primary key `(sessionId, cardId)`. The four secondary indexes cover `ownerId`, `(setId, createdAt, id)`, `(setId, dueDay, id)` and `cardId`. New cards default to stage 0 and a null due day (implicit SQLite default). |
+| Merged release manifest | `allowBackup="false"`, `fullBackupContent="@xml/backup_rules"` and `dataExtractionRules="@xml/data_extraction_rules"`. Legacy backup, cloud backup and device transfer each exclude the database domain and the DataStore directory. The sole requested permission is the app’s signature-protected dynamic-receiver permission. No network or shared-storage permissions were requested. |
+| API configuration | `app/build.gradle.kts` sets `minSdk = 24`, enables core library desugaring and uses `libs.desugar.jdk.libs`. The version catalog resolves that alias to `com.android.tools:desugar_jdk_libs:2.1.5`. |
+| Calendar rules on JVM | `ReviewRulesTest` verified that remembering an overdue stage-1 card on November 24 advances it to stage 2 due November 27. |
+| Device coverage | `ReviewQueueTest` checked local-day eligibility across zones and preserved the stored due day. `GradeCommitTest` retried a rolled-back grade, closed and reopened the database, and verified the saved stage 1, November 25 due date and session counts. `StudyNavigationTest` checked grading through the UI, rollback/retry and preservation of schedules in read-only review. |
+
+The user waived the live API 24 calendar smoke. The only API 24 runtime evidence cited here
+is the historical Phase 1 starter launch. No defects surfaced in the authorized T038 checks.
 
 Record later phase checkpoints here as they are verified. Final acceptance includes the
 offline demo results for SC-01–SC-06 with orientation, font scale, measurements and any defects.
