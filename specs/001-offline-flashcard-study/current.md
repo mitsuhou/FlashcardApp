@@ -1,10 +1,9 @@
 # FlashcardApp MVP status
 
-**2026-12-07 · Scope v3.0 · Phase 6 in progress.** The tracker shows **38 of 39 tasks
-verified and approved**. T039 is the remaining task.
+**2026-12-07 · Scope v3.0 · All six phases complete.** All **39 of 39 tasks** are verified and approved.
 [Implementation tasks](tasks.md)
 
-Phase 5 is complete. The user approved **T038** and authorized **T039**.
+The user approved **T039** and the final Phase 6 documentation, closing the FlashcardApp v3.0 MVP.
 
 | Phase | ID range | Total | Verified and approved | Pending |
 | --- | --- | ---: | ---: | --- |
@@ -13,10 +12,10 @@ Phase 5 is complete. The user approved **T038** and authorized **T039**.
 | 3 · Local Profiles & Navigation | T024–T026 | 3 | 3 | None |
 | 4 · Study Sets & Flashcards | T027–T033 | 7 | 7 | None |
 | 5 · Graded Study & Summary | T034–T037 | 4 | 4 | None |
-| 6 · Final Verification & Offline Demo | T038–T039 | 2 | 1 | T039 (1) |
-| **Total** | **T001–T039** | **39** | **38** | **1** |
+| 6 · Final Verification & Offline Demo | T038–T039 | 2 | 2 | None |
+| **Total** | **T001–T039** | **39** | **39** | **0** |
 
-## Evidence and remaining work
+## Verification evidence
 
 - **Phase 1:** the debug and test APKs built, the starter launched on API 24, and the
   manifest, dependency, theme contrast and starter tests passed.
@@ -140,7 +139,7 @@ Phase 5 is complete. The user approved **T038** and authorized **T039**.
   restart preserved both December 8 review dates and the third card’s eligibility.
   All four orientation and font-scale combinations preserved the editor draft and
   revealed card. Sampled controls were at least 58 × 48 dp, with a minimum measured
-  text contrast of 5.60:1. T039 and the Phase 6 checkpoint await user approval.
+  text contrast of 5.60:1. The user approved T039 and closed Phase 6 on 2026-12-07.
   [SC-01–SC-06 results and measurements](quickstart.md#t039-offline-walkthrough-and-phase-6-checkpoint)
 
 Follow the approved screen pattern for future wiring. Declare the sealed UI state alongside

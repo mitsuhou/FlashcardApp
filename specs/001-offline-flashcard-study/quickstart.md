@@ -2,7 +2,7 @@
 
 The three dated records below preserve the original Phase 1 and Phase 2 results verbatim.
 Their counts, schema and task references describe what was verified at the time.
-Current tasks and pending checks begin at [Prepare and build](#prepare-and-build).
+The v3.0 verification steps begin at [Prepare and build](#prepare-and-build).
 
 ## Phase 1 verification
 
@@ -231,5 +231,5 @@ action labels were fully visible.
 | Rated summary | Done 608 × 48 dp. The counts, recall percentage and action were visible in all four configurations. | Done 5.87:1, result labels 6.65:1, values 10.41:1. |
 
 The approved T038 checkpoint supplied 24 passing JVM tests and 35 passing WayDroid tests,
-with zero skipped. T039 added the live walkthrough. T039 and the Phase 6 checkpoint await
-user approval.
+with zero skipped. The user approved the T039 walkthrough and the final Phase 6 checkpoint on
+2026-12-07.
