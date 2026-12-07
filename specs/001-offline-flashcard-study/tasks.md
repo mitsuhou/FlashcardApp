@@ -83,9 +83,9 @@ review of all cards, and return to the originating set.
 
 ## Phase 6 — Final Verification & Offline Demo
 
-The user approved the Phase 5 checkpoint and authorized T038 on 2026-12-07. T039 requires separate approval.
+The user approved the Phase 5 checkpoint and authorized T038 on 2026-12-07. The user subsequently approved T038 and authorized T039.
 
-- [ ] T038 Run the debug build and all JVM and Android test suites from [quickstart.md](quickstart.md#prepare-and-build). Run device checks exclusively on WayDroid Android 13 (API 33). Check the four-table Room v1 export, merged release manifest, minSdk 24 and core library desugaring. Verify calendar rules on the JVM and schedule persistence after reopen on WayDroid. The user waived the live API 24 calendar smoke. Record results, devices and outstanding issues in `quickstart.md` (NFR-02, NFR-06, NFR-07, NFR-09).
+- [X] T038 Run the debug build and all JVM and Android test suites from [quickstart.md](quickstart.md#prepare-and-build). Run device checks exclusively on WayDroid Android 13 (API 33). Check the four-table Room v1 export, merged release manifest, minSdk 24 and core library desugaring. Verify calendar rules on the JVM and schedule persistence after reopen on WayDroid. The user waived the live API 24 calendar smoke. Record results, devices and outstanding issues in `quickstart.md` (NFR-02, NFR-06, NFR-07, NFR-09).
 - [ ] T039 Run the [offline walkthrough](quickstart.md#offline-course-demo) on a clean installation and record SC-01–SC-06 results in `quickstart.md`. Verify profile isolation, editing, grading, summary, restart, deletion, rotation and reachable controls at 100% and 130% font scale in portrait and landscape. Measure rendered contrast and touch targets and record approval of the final checkpoint (NFR-01, NFR-03–NFR-05, NFR-09).
 
 ## Dependencies and approvals

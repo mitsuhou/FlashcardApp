@@ -1,10 +1,10 @@
 # FlashcardApp MVP status
 
-**2026-12-07 · Scope v3.0 · Phase 6 in progress.** The tracker shows **37 of 39 tasks
-verified and approved**. The two remaining tasks are T038 and T039.
+**2026-12-07 · Scope v3.0 · Phase 6 in progress.** The tracker shows **38 of 39 tasks
+verified and approved**. T039 is the remaining task.
 [Implementation tasks](tasks.md)
 
-The user approved **T037** and the Phase 5 checkpoint and authorized **T038 only**.
+Phase 5 is complete. The user approved **T038** and authorized **T039**.
 
 | Phase | ID range | Total | Verified and approved | Pending |
 | --- | --- | ---: | ---: | --- |
@@ -13,8 +13,8 @@ The user approved **T037** and the Phase 5 checkpoint and authorized **T038 only
 | 3 · Local Profiles & Navigation | T024–T026 | 3 | 3 | None |
 | 4 · Study Sets & Flashcards | T027–T033 | 7 | 7 | None |
 | 5 · Graded Study & Summary | T034–T037 | 4 | 4 | None |
-| 6 · Final Verification & Offline Demo | T038–T039 | 2 | 0 | T038–T039 (2) |
-| **Total** | **T001–T039** | **39** | **37** | **2** |
+| 6 · Final Verification & Offline Demo | T038–T039 | 2 | 1 | T039 (1) |
+| **Total** | **T001–T039** | **39** | **38** | **1** |
 
 ## Evidence and remaining work
 
@@ -133,8 +133,15 @@ The user approved **T037** and the Phase 5 checkpoint and authorized **T038 only
   rule files passed inspection. Gradle retains minSdk 24 and core library desugaring 2.1.5.
   JVM tests verified the November 24 → November 27 schedule and WayDroid tests verified
   Room persistence after reopen. The user waived the live API 24 calendar smoke.
-  T038 awaits approval. T039 awaits separate authorization.
+  The user approved T038 and authorized T039.
   [T038 verification](quickstart.md#t038-final-verification)
+
+- **T039:** The offline walkthrough passed on WayDroid Android 13 (API 33). A cold
+  restart preserved both December 8 review dates and the third card’s eligibility.
+  All four orientation and font-scale combinations preserved the editor draft and
+  revealed card. Sampled controls were at least 58 × 48 dp, with a minimum measured
+  text contrast of 5.60:1. T039 and the Phase 6 checkpoint await user approval.
+  [SC-01–SC-06 results and measurements](quickstart.md#t039-offline-walkthrough-and-phase-6-checkpoint)
 
 Follow the approved screen pattern for future wiring. Declare the sealed UI state alongside
 its screen and use the same state-based entry point for previews and live content. Map write

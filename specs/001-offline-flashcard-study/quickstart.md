@@ -183,7 +183,7 @@ checkpoint on 2026-12-06, closing T027–T033.
 
 ### T038 final verification
 
-**Verified on 2026-12-07. T038 awaits user approval.** The sole connected target was
+**Verified on 2026-12-07. The user approved T038 and authorized T039.** The sole connected target was
 `192.168.240.112:5555`, model `WayDroid_x86_64_Device`, product `lineage_waydroid_x86_64`,
 Android 13 (API 33), build `TQ3A.230901.001`. ADB reported state `device` and SDK `33`.
 
@@ -200,5 +200,36 @@ Android 13 (API 33), build `TQ3A.230901.001`. ADB reported state `device` and SD
 The user waived the live API 24 calendar smoke. The only API 24 runtime evidence cited here
 is the historical Phase 1 starter launch. No defects surfaced in the authorized T038 checks.
 
-Record later phase checkpoints here as they are verified. Final acceptance includes the
-offline demo results for SC-01–SC-06 with orientation, font scale, measurements and any defects.
+### T039 offline walkthrough and Phase 6 checkpoint
+
+**2026-12-07 · WayDroid x86_64, Android 13 (API 33), `192.168.240.112:5555`.**
+The package was absent before installation. ADB installed the debug APK and launched
+MainActivity with airplane mode enabled and Wi-Fi disabled. The device clock was on
+December 7 (UTC+07:00). WayDroid retained its virtual Ethernet connection for ADB.
+The app has no Internet permission. A TCP socket check under the app UID returned
+`Operation not permitted`.
+
+| Criterion | Walkthrough observations and supporting tests |
+| --- | --- |
+| SC-01 · Offline ownership | Alpha created `Languages` and three cards. Selecting Beta opened an empty Set List. System Back left the app. Bringing it forward again showed Beta’s empty list. Reselecting Alpha restored its set. After a force-stop and cold launch, the app opened Alpha’s Set List with three cards. The approved navigation and Room suites cover stale and foreign IDs. |
+| SC-02 · Editing | With only Front filled, tapping Save kept the editor open. Filling Back allowed Save. Editing `One` to `OneUpdated` updated the row and the study front. A disposable set saved with a one-character name, then with an 80-character name. Its card saved with a one-character front and a 2,000-character back. The T038 validation and Room suites cover over-limit inputs, clearing a blank description, and preserved schedules and logs after edits. |
+| SC-03 · Scheduling | On December 7, Start study presented three eligible cards. After one Remembered and one Forgot rating, both rows displayed `Next review: Dec 8, 2026`. Start study then presented only the third card. T038’s rules, queue and navigation tests cover fixed-date intervals, stage cap, queue order and read-only review of future cards. |
+| SC-04 · Grades and restart | Exiting before rating card 3 showed 2 reviewed, 1 remembered, 1 forgot and 50% recall. Done returned to `Languages` with 1 of 3 ready. After revealing the remaining card, a force-stop terminated the process. A cold launch with a new PID restored both saved dates and the single eligible card. Exiting a fresh queue before grading showed three zero counts and omitted Recall. T038 covered rollback, retry, competing submissions and read-only review. |
+| SC-05 · Deletion | Canceling the disposable set’s named deletion returned to its detail with its card present. Confirming deletion removed the set from Alpha’s list. `Languages` retained its three cards and one eligible card. The T038 Room suite verified card, set and profile cascades, including review history and unrelated records. |
+| SC-06 · Accessibility and rotation | The editor, revealed study card and rated summary were inspected in all four combinations below. Unsaved Front and Back text survived rotation. The revealed answer, card 1 of 3, rated count 0 and enabled ratings also survived. The 2,000-character answer wrapped and scrolled inside the card at 130% in landscape. A swipe moved the visible text from line0 to line49, with both labeled ratings still available. |
+
+**Measurements.** The device reported 240 dpi (1.5 pixels per dp). Screenshots and
+accessibility trees covered portrait (1080 × 1920 px) and landscape (1920 × 1080 px)
+at 100% and 130% font scale. Target sizes use the clickable parent bounds. Contrast uses
+relative luminance from foreground glyph pixels and their rendered background. All sampled
+action labels were fully visible.
+
+| Screen | Touch targets across the four configurations | Rendered text contrast |
+| --- | --- | --- |
+| Card editor | Save 608 × 48 dp. Cancel at least 68 × 48 dp. Each field was 608 dp wide and at least 112 dp high. | Save 5.87:1, Cancel 8.98:1, field text 17.34:1. |
+| Revealed study card | Flip and Exit at least 58 × 48 dp. Each rating was 300 × 48 dp in portrait and 197.3 × 48 dp in landscape. | ✓ Remembered 5.60:1, ✕ Forgot 6.78:1, Flip and Exit 8.98:1, answer 10.41:1. |
+| Rated summary | Done 608 × 48 dp. The counts, recall percentage and action were visible in all four configurations. | Done 5.87:1, result labels 6.65:1, values 10.41:1. |
+
+The approved T038 checkpoint supplied 24 passing JVM tests and 35 passing WayDroid tests,
+with zero skipped. T039 added the live walkthrough. T039 and the Phase 6 checkpoint await
+user approval.
