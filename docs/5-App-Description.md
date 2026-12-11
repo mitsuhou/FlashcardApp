@@ -29,7 +29,7 @@ or confirmed discard. Both Set Detail study actions open Graded Study and lead t
 | UI-03 | Set List | Show the active profile, owned sets in stable order, total and eligible card counts for each, a profile control and Create set. Tap a set to open its detail. | FR-02, FR-04, FR-10 |
 | UI-06 | Set Detail | Show set name, optional description, total and eligible counts, and editable card rows with saved next dates. Offer Add card, Start study, Start review, Edit set and confirmed deletion. Enable Start review when the set has at least one card. | FR-04, FR-05, FR-08–FR-10 |
 | UI-05 | Set/Card Editor | Share one screen for set name and optional description or card front and back text. Provide labeled inputs, inline validation, Save and Cancel. Confirm deletion of an existing card. | FR-04, FR-05, FR-12 |
-| UI-09 | Graded Study | Both modes show one card, Front/Back, Flip, original queue position and rated count. Enable Remembered/Forgot after reveal. Show saving and retry for Start study and exit confirmation when applicable. | FR-08, FR-09, FR-12 |
+| UI-09 | Graded Study | Both modes show one Front/Back card labeled Tap to flip, with scrollable card text, original queue position and rated count. Tap the card directly to flip it. Enable Remembered/Forgot after reveal. Show saving and retry for Start study and exit confirmation when applicable. Disable card taps while saving. | FR-08, FR-09, FR-12 |
 | UI-10 | Review Summary | Show reviewed, remembered, forgot and recall percentage when defined. Start study uses committed grades. Start review uses session memory. Done returns to the originating Set Detail. | FR-11, FR-12 |
 
 UI-01 includes former UI-11 profile management. UI-05 includes former UI-07 card editing.
@@ -54,8 +54,8 @@ screen inventory.
   overdue cards and saves each grade and schedule. Start review uses all set cards in
   `createdAt`, `id` order and keeps ratings in memory. Room stays read-only during Start review.
   An empty queue leaves Set Detail visible with an explanation.
-- Flip only in Graded Study. Use a labeled control and allow long card text to scroll.
-  Disable both ratings, Exit and system Back during saving. Restore navigation afterward.
+- In Graded Study, tap the card labeled Tap to flip. Long card text scrolls inside the card.
+  Disable card flips, both ratings, Exit and system Back during saving. Restore navigation afterward.
   On error keep the revealed card available for retry.
 - Completion and confirmed early exit open Review Summary. Rotation retains study position,
   visible face and reveal state. After process restart, restore saved data and allow a fresh queue.

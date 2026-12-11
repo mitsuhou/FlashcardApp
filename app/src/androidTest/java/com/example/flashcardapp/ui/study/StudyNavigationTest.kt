@@ -6,6 +6,7 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
@@ -15,6 +16,7 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.createSavedStateHandle
@@ -138,7 +140,7 @@ class StudyNavigationTest {
         assertMode(StudyMode.Study)
         node(R.string.graded_study_remembered).assertIsNotEnabled()
         node(R.string.graded_study_forgot).assertIsNotEnabled()
-        node(R.string.graded_study_flip).performClick()
+        node(R.string.graded_study_flip).performTouchInput { click() }
         restoration.emulateSavedInstanceStateRestore()
         waitForText("First answer")
         node(R.string.graded_study_remembered).assertIsEnabled()
@@ -151,6 +153,8 @@ class StudyNavigationTest {
         node(R.string.graded_study_exit).assertIsNotEnabled()
         node(R.string.graded_study_remembered).assertIsNotEnabled()
         node(R.string.graded_study_forgot).assertIsNotEnabled()
+        node(R.string.graded_study_flip).assertIsNotEnabled().performTouchInput { click() }
+        compose.onNodeWithText("First answer").assertIsDisplayed()
         pressBack()
         node(R.string.graded_study_exit_title).assertDoesNotExist()
         compose.onNodeWithText("First answer").assertIsDisplayed()
@@ -370,7 +374,7 @@ class StudyNavigationTest {
     private fun string(@StringRes id: Int, vararg args: Any): String = compose.activity.getString(id, *args)
 
     private fun revealAndRate(@StringRes rating: Int) {
-        node(R.string.graded_study_flip).performClick()
+        node(R.string.graded_study_flip).performTouchInput { click() }
         node(rating).performClick()
     }
 

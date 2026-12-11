@@ -137,7 +137,7 @@ FR-06/BR-08, FR-13/BR-14, FR-14/BR-15, FR-15 and NFR-10 are deferred beyond v1.
 | UI-03 | Set List | Open directly after profile selection or restoration. Show active profile, its sets in stable order, total and eligible counts, profile control and Create set. |
 | UI-06 | Set Detail | Show metadata, counts, editable card rows and saved next dates for reviewed cards. Offer Add card, Start study, Start review, Edit set and confirmed deletion. Start review is enabled for a nonempty set. |
 | UI-05 | Set/Card Editor | Reuse one screen for set name and description or both card text faces. Show validation, Save, Cancel and confirmed deletion for existing cards. |
-| UI-09 | Graded Study | Reuse card faces, Flip, original queue position, rated count, reveal-gated ratings and early exit confirmation in both modes. Show saving and retry for Start study. |
+| UI-09 | Graded Study | In both modes, tap the card labeled Tap to flip to switch faces and scroll long text inside the card. Keep the original queue position, rated count, reveal-gated ratings and early exit confirmation. Show saving and retry for Start study, and disable card flips while saving. |
 | UI-10 | Review Summary | Show committed results for Start study or in-memory results for Start review. Done returns to the Set Detail that started the session. |
 
 Use the dark Material 3 design and current visual references in the

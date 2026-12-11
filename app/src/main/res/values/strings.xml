@@ -87,7 +87,7 @@
     <string name="graded_study_review_title">Review</string>
     <string name="graded_study_front">Front</string>
     <string name="graded_study_back">Back</string>
-    <string name="graded_study_flip">Flip</string>
+    <string name="graded_study_flip">Tap to flip</string>
     <string name="graded_study_position">Card %1$d of %2$d</string>
     <string name="graded_study_rated">Rated %1$d</string>
     <string name="graded_study_remembered">✓ Remembered</string>

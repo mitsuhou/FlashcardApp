@@ -71,13 +71,14 @@ changes. For an existing card, provide Delete with confirmation.
 
 ## 7. Graded Study (UI-09)
 
-- Both modes show one large card, a Front or Back label, an explicit Flip action, the original
-  queue position and a rated count. Wrap and scroll long content inside the card.
+- Both modes show one large card with a Front or Back label and a Tap to flip label, plus the
+  original queue position and a rated count. Tap the card directly to flip it. Wrap and scroll
+  long content inside the card.
 - Keep Remembered and Forgot visible with text and a check or cross. Enable them after the
   answer has been revealed for the current card. Each next card starts on Front.
 - In portrait keep the rating controls under the card. In landscape place Forgot, the
   position indicator and Remembered beneath the card, with enough space for text scaling.
-- For Start study, show saving feedback and disable both ratings, Exit and Back during the write.
+- For Start study, show saving feedback and disable card flips, both ratings, Exit and Back during the write.
   On success advance once. On failure keep the revealed card and offer retry. Restore
   navigation after either outcome. Start review advances after counting the rating in memory
   and uses Room only for reads. Confirm early exit in either mode when unrated cards remain.

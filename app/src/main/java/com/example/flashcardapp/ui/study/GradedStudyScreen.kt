@@ -199,24 +199,15 @@ private fun GradedStudyContent(
     val saving = uiState.gradeStatus == StudyGradeStatus.Saving
     val canRate = uiState.answerRevealed && !saving
 
-    StudyCard(uiState = uiState, height = cardHeight)
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Column(modifier = Modifier.weight(1f)) {
-            if (!landscape) {
-                Text(position)
-            }
-            Text(
-                text = stringResource(R.string.graded_study_rated, uiState.ratedCount),
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+    StudyCard(uiState = uiState, height = cardHeight, saving = saving, onFlip = onFlip)
+    Column {
+        if (!landscape) {
+            Text(position)
         }
-        TextButton(onClick = onFlip, enabled = !saving, colors = textButtonColors) {
-            Text(stringResource(R.string.graded_study_flip))
-        }
+        Text(
+            text = stringResource(R.string.graded_study_rated, uiState.ratedCount),
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
     }
     Row(
         modifier = Modifier.fillMaxWidth(),
@@ -262,27 +253,47 @@ private fun GradedStudyContent(
 }
 
 @Composable
-private fun StudyCard(uiState: GradedStudyUiState.Ready, height: Dp) {
+private fun StudyCard(
+    uiState: GradedStudyUiState.Ready,
+    height: Dp,
+    saving: Boolean,
+    onFlip: () -> Unit
+) {
     val faceLabel = when (uiState.face) {
         StudyCardFace.Front -> R.string.graded_study_front
         StudyCardFace.Back -> R.string.graded_study_back
     }
     Card(
+        onClick = onFlip,
         modifier = Modifier.fillMaxWidth().height(height),
+        enabled = !saving,
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surfaceVariant,
-            contentColor = MaterialTheme.colorScheme.onSurface
+            contentColor = MaterialTheme.colorScheme.onSurface,
+            disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+            disabledContentColor = MaterialTheme.colorScheme.onSurface
         )
     ) {
         Column(
             modifier = Modifier.fillMaxSize().padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            Text(
-                text = stringResource(faceLabel),
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = stringResource(faceLabel),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Text(
+                    text = stringResource(R.string.graded_study_flip),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
             key(uiState.position, uiState.face) {
                 Box(
                     modifier = Modifier
