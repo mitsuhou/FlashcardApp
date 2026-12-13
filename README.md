@@ -12,21 +12,6 @@ The app runs entirely offline. Profiles, study sets, cards, and review history l
 - **Read-only review (`Start review`).** Review every card in a set in creation order, including cards scheduled for a future day. Ratings count toward the session summary without changing stored schedules or review logs.
 - **Review summary.** Both modes show reviewed, remembered, and forgot counts. Recall is the percentage of rated cards marked Remembered, rounded to a whole number. The percentage is omitted when zero cards were rated.
 
-## Screenshots
-
-<table>
-  <tr>
-    <td align="center"><img src="presentation/assets/screenshots/01_profiles.png" alt="Local profiles and profile management actions" width="220"><br>Profiles</td>
-    <td align="center"><img src="presentation/assets/screenshots/02_set_list.png" alt="Study set list with card counts" width="220"><br>Study sets</td>
-    <td align="center"><img src="presentation/assets/screenshots/03_set_detail.png" alt="Set details with Study and Review actions" width="220"><br>Set details</td>
-  </tr>
-  <tr>
-    <td align="center"><img src="presentation/assets/screenshots/05_study_front.png" alt="Front of a flashcard before the answer is revealed" width="220"><br>Card front</td>
-    <td align="center"><img src="presentation/assets/screenshots/06_study_back.png" alt="Revealed flashcard with Remembered and Forgot actions" width="220"><br>Card back</td>
-    <td align="center"><img src="presentation/assets/screenshots/07_review_summary.png" alt="Review summary with counts and recall percentage" width="220"><br>Review summary</td>
-  </tr>
-</table>
-
 ## Spaced Repetition Schedule
 
 New cards start at stage 0 with no due date. The next due date is calculated from the local calendar date of the rating. The library uses the current local day when it resumes, and `Start study` rechecks eligibility before opening a session. [ReviewRules.kt](app/src/main/java/com/example/flashcardapp/domain/ReviewRules.kt)
