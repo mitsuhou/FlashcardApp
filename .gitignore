@@ -13,7 +13,3 @@
 .externalNativeBuild
 .cxx
 local.properties
-/.specify/**
-!/.specify/memory/
-!/.specify/memory/constitution.md
-/.agents/
