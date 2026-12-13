@@ -62,7 +62,6 @@ enum class StudyGradeStatus { Idle, Saving, Failed }
 sealed interface GradedStudyUiState {
     object Loading : GradedStudyUiState
     object Error : GradedStudyUiState
-    object Empty : GradedStudyUiState
     object Closed : GradedStudyUiState
     data class Finished(val counts: SessionCounts) : GradedStudyUiState
     data class Ready(
@@ -88,12 +87,7 @@ fun GradedStudyScreen(
     modifier: Modifier = Modifier
 ) {
     var showExitConfirmation by rememberSaveable { mutableStateOf(false) }
-    val gradeStatus = if (uiState is GradedStudyUiState.Ready) {
-        uiState.gradeStatus
-    } else {
-        StudyGradeStatus.Idle
-    }
-    val saving = gradeStatus == StudyGradeStatus.Saving
+    val saving = uiState is GradedStudyUiState.Ready && uiState.gradeStatus == StudyGradeStatus.Saving
     fun requestExit() {
         if (saving) return
         if (uiState is GradedStudyUiState.Ready) {
@@ -148,7 +142,6 @@ fun GradedStudyScreen(
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 when (uiState) {
-                    GradedStudyUiState.Empty,
                     GradedStudyUiState.Closed,
                     is GradedStudyUiState.Finished -> Unit
                     GradedStudyUiState.Loading -> StudyProgress(R.string.graded_study_loading)

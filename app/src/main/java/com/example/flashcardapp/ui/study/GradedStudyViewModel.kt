@@ -156,7 +156,8 @@ class GradedStudyViewModel(
                         answerRevealed = false
                     )
                 } else if (currentCard == null) {
-                    _uiState.value = GradedStudyUiState.Empty
+                    finishing = true
+                    _uiState.value = GradedStudyUiState.Closed
                 } else {
                     loadSummary()
                 }

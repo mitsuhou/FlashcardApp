@@ -96,6 +96,10 @@ The user approved T038, T039 and the final Phase 6 checkpoint on 2026-12-07.
 
 - [ ] T041 Simplify Study and Review entry from Set Detail. Check the observed cards using the current local day, navigate from the button callback and remove the obsolete session-start state and strings. Verify local-day refresh on tap and resume, both study modes and the existing DAO count tests. Leave this task open until implementation approval (FR-08, FR-10).
 
+## Post-MVP Graded Study state refinement
+
+- [ ] T042 Merge the empty-queue state into `Closed`. Return to Set Detail when the session ends before presenting a card and verify that this path skips summary reads and grade writes. Run the debug build, JVM suite and `StudyNavigationTest` before requesting implementation approval (FR-10, FR-11).
+
 ## Dependencies and approvals
 
 Complete phases and tasks in ID order. Before code, explain the approach and the applicable

@@ -156,7 +156,7 @@ class GradedStudyViewModelTest {
         assertEquals(GradedStudyUiState.Loading, viewModel.uiState.value)
         runCurrent()
 
-        assertEquals(GradedStudyUiState.Empty, viewModel.uiState.value)
+        assertEquals(GradedStudyUiState.Closed, viewModel.uiState.value)
         assertTrue(dao.summarySessions.isEmpty())
         assertTrue(dao.attempts.isEmpty())
     }

@@ -314,9 +314,7 @@ private fun GradedStudyDestination(
     val studyViewModel: GradedStudyViewModel = viewModel(factory = viewModelFactory)
     val studyUiState by studyViewModel.uiState.collectAsStateWithLifecycle()
     when (val state = studyUiState) {
-        GradedStudyUiState.Empty, GradedStudyUiState.Closed -> {
-            LaunchedEffect(entry, state) { returnToSetDetail() }
-        }
+        GradedStudyUiState.Closed -> LaunchedEffect(entry) { returnToSetDetail() }
         is GradedStudyUiState.Finished -> {
             BackHandler(onBack = ::returnToSetDetail)
             ReviewSummaryScreen(counts = state.counts, onDone = ::returnToSetDetail)

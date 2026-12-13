@@ -35,6 +35,14 @@ The user approved **T039** and the final Phase 6 documentation, closing the Flas
   The device suite covered local-day refresh, both study modes and the DAO count queries.
   [Implementation task](tasks.md#post-mvp-set-detail-refinement)
 
+## Post-MVP Graded Study
+
+- **T042 · Awaiting implementation approval.** Graded Study uses `Closed` when the
+  queue ends before a card is presented. The destination returns to Set Detail. Debug
+  assembly, all 29 JVM tests and all five `StudyNavigationTest` cases passed with zero
+  skipped on WayDroid Android 13 (API 33).
+  [Implementation task](tasks.md#post-mvp-graded-study-state-refinement)
+
 ## Verification evidence
 
 - **Phase 1:** the debug and test APKs built, the starter launched on API 24, and the
