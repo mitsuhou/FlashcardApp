@@ -30,7 +30,6 @@ import com.example.flashcardapp.ui.library.SetDetailUiState
 import com.example.flashcardapp.ui.library.SetDetailViewModel
 import com.example.flashcardapp.ui.library.SetListScreen
 import com.example.flashcardapp.ui.library.SetListViewModel
-import com.example.flashcardapp.ui.library.StudyStartState
 import com.example.flashcardapp.ui.profile.ProfileScreen
 import com.example.flashcardapp.ui.profile.ProfileUiState
 import com.example.flashcardapp.ui.profile.ProfileViewModel
@@ -177,23 +176,18 @@ fun FlashcardNavHost(
                 }
             }
 
+            fun startStudy(mode: StudyMode) {
+                if (navController.currentBackStackEntry != entry) return
+                if (setDetailViewModel.canStartStudy(mode)) {
+                    navController.navigate("$GRADED_STUDY_ROUTE/$routeProfileId/$routeSetId/${mode.name}") {
+                        launchSingleTop = true
+                    }
+                }
+            }
+
             if (setDetailUiState == SetDetailUiState.Unavailable) {
                 LaunchedEffect(entry) { returnToSetList() }
             } else {
-                val details = setDetailUiState as? SetDetailUiState.Ready
-                val studyStart = details?.studyStart
-                if (studyStart is StudyStartState.Ready) {
-                    LaunchedEffect(entry, studyStart) {
-                        setDetailViewModel.consumeStudyStart()
-                        if (navController.currentBackStackEntry == entry) {
-                            navController.navigate(
-                                "$GRADED_STUDY_ROUTE/$routeProfileId/$routeSetId/${studyStart.mode.name}"
-                            ) {
-                                launchSingleTop = true
-                            }
-                        }
-                    }
-                }
                 SetDetailScreen(
                     uiState = setDetailUiState,
                     onBack = ::returnToSetList,
@@ -214,8 +208,8 @@ fun FlashcardNavHost(
                         }
                     },
                     onDeleteSet = setDetailViewModel::deleteSet,
-                    onStartStudy = { setDetailViewModel.prepareStudy(StudyMode.Study) },
-                    onStartReview = { setDetailViewModel.prepareStudy(StudyMode.Review) }
+                    onStartStudy = { startStudy(StudyMode.Study) },
+                    onStartReview = { startStudy(StudyMode.Review) }
                 )
             }
         }

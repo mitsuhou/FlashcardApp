@@ -26,6 +26,15 @@ The user approved **T039** and the final Phase 6 documentation, closing the Flas
   schema export match the approved baseline.
   [Implementation task](tasks.md#post-mvp-profile-management-refinement)
 
+## Post-MVP Set Detail
+
+- **T041 · Awaiting implementation approval.** Set Detail checks the cards it observes
+  when the learner taps Study or Review. Study checks eligibility against the current local
+  day. The count refreshes on tap and resume. Debug assembly, 29 JVM tests and 39
+  instrumentation tests passed with zero skipped on WayDroid Android 13 (API 33).
+  The device suite covered local-day refresh, both study modes and the DAO count queries.
+  [Implementation task](tasks.md#post-mvp-set-detail-refinement)
+
 ## Verification evidence
 
 - **Phase 1:** the debug and test APKs built, the starter launched on API 24, and the

@@ -30,18 +30,13 @@ class SetDetailViewModel(
     private val setId: Long = checkNotNull(savedStateHandle[SET_ID_ARG])
     private val retryCount = MutableStateFlow(0)
     private val deletionStatus = MutableStateFlow(SetDeletionStatus.Idle)
-    private val studyStart = MutableStateFlow<StudyStartState>(StudyStartState.Idle)
     private val localDay = MutableStateFlow(LocalDate.now())
 
     private val details: Flow<SetDetailUiState> = flow {
         while (true) {
             val attempt = retryCount.value
             emit(SetDetailUiState.Loading)
-            localDay.value = LocalDate.now()
-            val start = studyStart.value
-            if (start == StudyStartState.Empty || start == StudyStartState.Error) {
-                studyStart.value = StudyStartState.Idle
-            }
+            refreshLocalDay()
             val setDetails: Flow<SetDetailUiState> = combine(
                 libraryRepository.observeSet(profileId, setId),
                 libraryRepository.observeCards(profileId, setId),
@@ -68,9 +63,9 @@ class SetDetailViewModel(
         }
     }
 
-    val uiState: StateFlow<SetDetailUiState> = combine(details, deletionStatus, studyStart) { detail, status, start ->
+    val uiState: StateFlow<SetDetailUiState> = combine(details, deletionStatus) { detail, status ->
         if (detail is SetDetailUiState.Ready) {
-            detail.copy(deletionStatus = status, studyStart = start)
+            detail.copy(deletionStatus = status)
         } else {
             detail
         }
@@ -87,33 +82,19 @@ class SetDetailViewModel(
         }
     }
 
-    fun prepareStudy(mode: StudyMode) {
-        if (uiState.value !is SetDetailUiState.Ready || deletionStatus.value == SetDeletionStatus.Deleting) return
-        val start = studyStart.value
-        if (start == StudyStartState.Checking || start is StudyStartState.Ready) return
-
-        studyStart.value = StudyStartState.Checking
+    private fun refreshLocalDay(): LocalDate {
         val today = LocalDate.now()
         localDay.value = today
-        viewModelScope.launch {
-            try {
-                val counts = libraryRepository.observeSetCounts(profileId, setId, today.toEpochDay()).first()
-                val available = when (mode) {
-                    StudyMode.Study -> counts?.eligibleCount ?: 0
-                    StudyMode.Review -> counts?.cardCount ?: 0
-                }
-                studyStart.value = if (available > 0) StudyStartState.Ready(mode) else StudyStartState.Empty
-            } catch (exception: CancellationException) {
-                throw exception
-            } catch (_: Exception) {
-                studyStart.value = StudyStartState.Error
-            }
-        }
+        return today
     }
 
-    fun consumeStudyStart() {
-        if (studyStart.value is StudyStartState.Ready) {
-            studyStart.value = StudyStartState.Idle
+    fun canStartStudy(mode: StudyMode): Boolean {
+        val state = uiState.value as? SetDetailUiState.Ready ?: return false
+        if (deletionStatus.value == SetDeletionStatus.Deleting) return false
+        val today = refreshLocalDay()
+        return when (mode) {
+            StudyMode.Study -> state.cards.any { isEligibleForReview(it.nextReviewDate, today) }
+            StudyMode.Review -> state.cards.isNotEmpty()
         }
     }
 
@@ -121,9 +102,6 @@ class SetDetailViewModel(
         if (uiState.value !is SetDetailUiState.Ready || deletionStatus.value == SetDeletionStatus.Deleting) {
             return
         }
-        val start = studyStart.value
-        if (start == StudyStartState.Checking || start is StudyStartState.Ready) return
-
         deletionStatus.value = SetDeletionStatus.Deleting
         viewModelScope.launch {
             try {

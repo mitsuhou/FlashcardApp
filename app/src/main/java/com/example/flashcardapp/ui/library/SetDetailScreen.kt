@@ -45,7 +45,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.flashcardapp.R
-import com.example.flashcardapp.ui.study.StudyMode
 import com.example.flashcardapp.ui.theme.FlashcardAppTheme
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -54,14 +53,6 @@ import java.time.format.FormatStyle
 data class SetDetailCardRow(val id: Long, val front: String, val nextReviewDate: LocalDate? = null)
 
 enum class SetDeletionStatus { Idle, Deleting, Failed }
-
-sealed interface StudyStartState {
-    object Idle : StudyStartState
-    object Checking : StudyStartState
-    object Empty : StudyStartState
-    object Error : StudyStartState
-    data class Ready(val mode: StudyMode) : StudyStartState
-}
 
 sealed interface SetDetailUiState {
     object Loading : SetDetailUiState
@@ -72,8 +63,7 @@ sealed interface SetDetailUiState {
         val description: String?,
         val eligibleCount: Int,
         val cards: List<SetDetailCardRow>,
-        val deletionStatus: SetDeletionStatus = SetDeletionStatus.Idle,
-        val studyStart: StudyStartState = StudyStartState.Idle
+        val deletionStatus: SetDeletionStatus = SetDeletionStatus.Idle
     ) : SetDetailUiState
 }
 
@@ -93,10 +83,7 @@ fun SetDetailScreen(
 ) {
     var showDeleteConfirmation by rememberSaveable { mutableStateOf(false) }
     val details = uiState as? SetDetailUiState.Ready
-    val actionsEnabled = details != null &&
-        details.deletionStatus != SetDeletionStatus.Deleting &&
-        details.studyStart != StudyStartState.Checking &&
-        details.studyStart !is StudyStartState.Ready
+    val actionsEnabled = details != null && details.deletionStatus != SetDeletionStatus.Deleting
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
@@ -121,7 +108,7 @@ fun SetDetailScreen(
                     }
                 },
                 actions = {
-                    if (details != null && actionsEnabled) {
+                    if (actionsEnabled) {
                         SetDetailActions(
                             onEditSet = onEditSet,
                             onShowDeleteConfirmation = { showDeleteConfirmation = true }
@@ -289,13 +276,6 @@ private fun SetDetailHeader(
             Text(stringResource(R.string.set_detail_empty))
         } else if (details.eligibleCount == 0) {
             Text(stringResource(R.string.set_detail_no_eligible_cards))
-        } else if (details.studyStart == StudyStartState.Empty) {
-            Text(stringResource(R.string.set_detail_no_study_cards))
-        }
-        when (details.studyStart) {
-            StudyStartState.Checking -> Text(stringResource(R.string.set_detail_checking_cards))
-            StudyStartState.Error -> Text(stringResource(R.string.set_detail_study_start_failed))
-            else -> Unit
         }
         when (details.deletionStatus) {
             SetDeletionStatus.Idle -> Unit

@@ -92,6 +92,10 @@ The user approved T038, T039 and the final Phase 6 checkpoint on 2026-12-07.
 
 - [ ] T040 Reject trimmed case-insensitive duplicate display names when creating or renaming profiles. Validate in the profile forms and enforce the rule in Room transactions with schema v1. Keep case-only self-renames and saved form drafts. Verify the build, JVM tests and connected device tests. Leave this task open until implementation approval (FR-01, BR-01, NFR-04).
 
+## Post-MVP Set Detail refinement
+
+- [ ] T041 Simplify Study and Review entry from Set Detail. Check the observed cards using the current local day, navigate from the button callback and remove the obsolete session-start state and strings. Verify local-day refresh on tap and resume, both study modes and the existing DAO count tests. Leave this task open until implementation approval (FR-08, FR-10).
+
 ## Dependencies and approvals
 
 Complete phases and tasks in ID order. Before code, explain the approach and the applicable
