@@ -37,6 +37,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.flashcardapp.R
+import com.example.flashcardapp.domain.isDuplicateProfileName
 import com.example.flashcardapp.domain.isValidProfileName
 import com.example.flashcardapp.ui.theme.FlashcardAppTheme
 
@@ -176,17 +177,19 @@ private fun ProfileList(
                     Text(stringResource(R.string.profile_choose))
                 }
                 if (showCreateForm) {
+                    val duplicateName = !saving &&
+                        isDuplicateProfileName(nameDraft, uiState.profiles.map { it.displayName })
                     ProfileNameForm(
                         name = nameDraft,
                         onNameChange = { nameDraft = it },
                         submitLabel = R.string.profile_create,
                         onSubmit = {
-                            creatingProfile = true
                             submittedName = true
                             onCreateProfile(nameDraft)
                         },
                         onCancel = if (uiState.profiles.isEmpty()) null else clearNameForm,
-                        enabled = !saving
+                        enabled = !saving,
+                        duplicateName = duplicateName
                     )
                 } else {
                     Button(
@@ -221,6 +224,10 @@ private fun ProfileList(
                         )
                     }
                     if (profile.id == renamingProfile?.id && !showCreateForm) {
+                        val duplicateName = !saving && isDuplicateProfileName(
+                            nameDraft,
+                            uiState.profiles.filter { it.id != profile.id }.map { it.displayName }
+                        )
                         ProfileNameForm(
                             name = nameDraft,
                             onNameChange = { nameDraft = it },
@@ -230,7 +237,8 @@ private fun ProfileList(
                                 onRenameProfile(profile.id, nameDraft)
                             },
                             onCancel = clearNameForm,
-                            enabled = !saving
+                            enabled = !saving,
+                            duplicateName = duplicateName
                         )
                     } else {
                         Button(
@@ -280,7 +288,8 @@ private fun ProfileNameForm(
     @StringRes submitLabel: Int,
     onSubmit: () -> Unit,
     onCancel: (() -> Unit)?,
-    enabled: Boolean
+    enabled: Boolean,
+    duplicateName: Boolean
 ) {
     val validName = isValidProfileName(name)
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -288,6 +297,12 @@ private fun ProfileNameForm(
             value = name,
             onValueChange = onNameChange,
             label = { Text(stringResource(R.string.profile_name)) },
+            supportingText = if (duplicateName) {
+                { Text(stringResource(R.string.profile_duplicate_name)) }
+            } else {
+                null
+            },
+            isError = duplicateName,
             singleLine = true,
             enabled = enabled,
             colors = OutlinedTextFieldDefaults.colors(
@@ -298,7 +313,7 @@ private fun ProfileNameForm(
             modifier = Modifier.fillMaxWidth()
         )
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Button(onClick = onSubmit, enabled = enabled && validName) {
+            Button(onClick = onSubmit, enabled = enabled && validName && !duplicateName) {
                 Text(stringResource(submitLabel))
             }
             if (onCancel != null) {
@@ -397,6 +412,26 @@ private fun ProfileSelectionRetryPreview() {
             writeStatus = ProfileWriteStatus.SelectionFailed
         )
     )
+}
+
+@Preview(name = "Duplicate profile name", showBackground = true)
+@Composable
+private fun ProfileDuplicateNamePreview() {
+    FlashcardAppTheme {
+        Scaffold { innerPadding ->
+            Column(modifier = Modifier.padding(innerPadding).padding(16.dp)) {
+                ProfileNameForm(
+                    name = "ĐẶNG",
+                    onNameChange = {},
+                    submitLabel = R.string.profile_create,
+                    onSubmit = {},
+                    onCancel = {},
+                    enabled = true,
+                    duplicateName = true
+                )
+            }
+        }
+    }
 }
 
 @Preview(name = "Delete confirmation", showBackground = true)

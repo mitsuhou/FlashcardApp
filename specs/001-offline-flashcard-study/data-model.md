@@ -31,12 +31,15 @@ review keeps ratings in session memory and leaves the Room schema and data intac
 
 ### Validation and mutations
 
-- Trim `Profile.displayName` and require a nonblank value. A rename keeps `Profile.id`
-  and `Profile.createdAt`. Trim `StudySet.name` and require 1–80 characters. Trim
+- Trim `Profile.displayName` and require a nonblank value. A Room transaction rejects
+  a name that matches another profile after trimming and case-insensitive comparison.
+  Rename excludes the edited profile and keeps its ID and creation timestamp.
+  Existing names remain stored as entered under the previous rules.
+  Trim `StudySet.name` and require 1–80 characters. Trim
   `StudySet.description`, store a blank value as null, and accept up to 500 characters
   after trimming.
 - Trim `Flashcard.front` and `Flashcard.back` and require 1–2,000 characters per face.
-  Duplicate names and card text are allowed. Validate in the editor and at the repository
+  Duplicate set names and card text are allowed. Validate in the editor and at the repository
   boundary. Invalid input leaves the stored record intact.
 - Set metadata edits update name and description only. Card text edits update its faces only.
   Start study grading updates `Flashcard.stage` (0–6) and `Flashcard.dueDay`. The transaction records

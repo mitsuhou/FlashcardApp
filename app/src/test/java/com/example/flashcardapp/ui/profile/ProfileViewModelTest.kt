@@ -127,6 +127,61 @@ class ProfileViewModelTest {
     }
 
     @Test
+    fun duplicateCreateLeavesTheExistingProfileIntact() = runTest {
+        val profileId = repository.createProfile("Đặng")
+        viewModel = ProfileViewModel(repository)
+        runCurrent()
+
+        viewModel.createProfile("  ĐẶNG  ")
+        runCurrent()
+
+        assertEquals(
+            ProfileUiState.Ready(
+                listOf(ProfileRow(profileId, "Đặng")),
+                writeStatus = ProfileWriteStatus.Failed
+            ),
+            viewModel.uiState.value
+        )
+    }
+
+    @Test
+    fun duplicateRenameLeavesBothProfilesIntact() = runTest {
+        val linhId = repository.createProfile("Linh")
+        val minhId = repository.createProfile("Minh")
+        viewModel = ProfileViewModel(repository)
+        runCurrent()
+
+        viewModel.renameProfile(minhId, "  LINH  ")
+        runCurrent()
+
+        assertEquals(
+            ProfileUiState.Ready(
+                listOf(ProfileRow(linhId, "Linh"), ProfileRow(minhId, "Minh")),
+                writeStatus = ProfileWriteStatus.Failed
+            ),
+            viewModel.uiState.value
+        )
+    }
+
+    @Test
+    fun renamingTheSameProfileWithDifferentCaseSucceeds() = runTest {
+        val profileId = repository.createProfile("linh")
+        repository.selectProfile(profileId)
+        viewModel = ProfileViewModel(repository)
+        runCurrent()
+
+        viewModel.renameProfile(profileId, "Linh")
+        runCurrent()
+
+        assertEquals(
+            ProfileUiState.Ready(
+                listOf(ProfileRow(profileId, "Linh")), profileId, ProfileWriteStatus.Renamed
+            ),
+            viewModel.uiState.value
+        )
+    }
+
+    @Test
     fun deletingTheActiveProfileLeavesOneSurvivorUnselected() = runTest {
         val activeId = repository.createProfile("Linh")
         val survivorId = repository.createProfile("Minh")
@@ -155,6 +210,8 @@ private class FakeProfileDao : ProfileDao {
     private var nextId = 1L
 
     override fun observeProfiles(): Flow<List<Profile>> = profiles
+
+    override suspend fun getProfiles(): List<Profile> = profiles.value
 
     override suspend fun getProfile(profileId: Long): Profile? =
         profiles.value.find { it.id == profileId }

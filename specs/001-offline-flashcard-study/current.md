@@ -15,6 +15,17 @@ The user approved **T039** and the final Phase 6 documentation, closing the Flas
 | 6 · Final Verification & Offline Demo | T038–T039 | 2 | 2 | None |
 | **Total** | **T001–T039** | **39** | **39** | **0** |
 
+## Post-MVP profile management
+
+- **T040 · 2026-12-13 · Awaiting implementation approval.** Create and Rename reject
+  duplicate profile display names after trimming and case-insensitive comparison.
+  The forms show the error before submission, and Room transactions enforce the rule
+  when writes compete. A profile can keep its name or change its capitalization.
+  Debug assembly succeeded. All 29 JVM tests and all 39 instrumentation tests passed
+  with zero skipped on WayDroid Android 13 (API 33). The profile entity and Room v1
+  schema export match the approved baseline.
+  [Implementation task](tasks.md#post-mvp-profile-management-refinement)
+
 ## Verification evidence
 
 - **Phase 1:** the debug and test APKs built, the starter launched on API 24, and the

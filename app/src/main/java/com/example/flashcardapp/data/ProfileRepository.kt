@@ -41,11 +41,13 @@ class ProfileRepository(
             displayName = validatedName(displayName),
             createdAt = System.currentTimeMillis()
         )
-        return profileDao.insertProfile(profile)
+        return requireNotNull(profileDao.insertUniqueProfile(profile)) {
+            "A profile with this name already exists."
+        }
     }
 
     suspend fun renameProfile(profileId: Long, displayName: String): Boolean =
-        profileDao.renameProfile(profileId, validatedName(displayName)) == 1
+        profileDao.renameUniqueProfile(profileId, validatedName(displayName))
 
     suspend fun deleteProfile(profileId: Long): Boolean {
         val deleted = profileDao.deleteProfile(profileId) == 1

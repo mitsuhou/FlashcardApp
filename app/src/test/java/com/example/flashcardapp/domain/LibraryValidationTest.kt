@@ -21,6 +21,20 @@ class LibraryValidationTest {
     }
 
     @Test
+    fun duplicateProfileName_ignoresOuterWhitespaceAndCase() {
+        assertTrue(isDuplicateProfileName(" \tlinh ", listOf("Minh", " Linh\n")))
+        assertTrue(isDuplicateProfileName("  đặng  ", listOf("ĐẶNG ")))
+    }
+
+    @Test
+    fun duplicateProfileName_rejectsBlankAndKeepsDifferentNamesDistinct() {
+        assertFalse(isDuplicateProfileName(" \t\n", listOf(" ", "Linh")))
+        assertFalse(isDuplicateProfileName("Linh", emptyList()))
+        assertFalse(isDuplicateProfileName("Linh Anh", listOf("Linh")))
+        assertFalse(isDuplicateProfileName("Đặng", listOf("Đăng")))
+    }
+
+    @Test
     fun setNames_acceptOneThroughEightyCharactersAfterTrimming() {
         assertFalse(isValidSetName(""))
         assertFalse(isValidSetName(" \t\n"))

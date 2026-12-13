@@ -9,6 +9,7 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.example.flashcardapp.data.local.FlashcardDatabase
 import com.example.flashcardapp.data.local.LibraryDao
+import com.example.flashcardapp.data.local.Profile
 import com.example.flashcardapp.data.local.ProfileDao
 import java.io.File
 import java.io.IOException
@@ -96,6 +97,47 @@ class ProfileSelectionTest {
         profiles.selectProfile(b)
         reopenStorage()
         assertEquals(b, profiles.selectedProfileId.first())
+    }
+
+    @Test
+    fun duplicateCreatePreservesTheOriginalProfile() = runBlocking {
+        val profileId = profiles.createProfile("  Đặng ")
+        val error = runCatching { profiles.createProfile(" đẶNG  ") }.exceptionOrNull()
+
+        assertTrue(error is IllegalArgumentException)
+        assertEquals(listOf(profileId), db.profileDao().getProfiles().map { it.id })
+        assertEquals("Đặng", db.profileDao().getProfile(profileId)?.displayName)
+    }
+
+    @Test
+    fun renameRejectsAnotherProfilesNameButAllowsTheSameProfile() = runBlocking {
+        val linhId = profiles.createProfile("linh")
+        val minhId = profiles.createProfile("Minh")
+        val dao = db.profileDao()
+        val originalLinh = requireNotNull(dao.getProfile(linhId))
+
+        assertFalse(profiles.renameProfile(minhId, "  LINH  "))
+        assertEquals("Minh", dao.getProfile(minhId)?.displayName)
+        assertEquals(originalLinh, dao.getProfile(linhId))
+
+        assertTrue(profiles.renameProfile(linhId, " linh "))
+        assertTrue(profiles.renameProfile(linhId, " Linh "))
+        assertEquals(originalLinh.copy(displayName = "Linh"), dao.getProfile(linhId))
+    }
+
+    @Test
+    fun competingCreateAndRenameCanClaimTheNameOnlyOnce() = runBlocking {
+        val profileId = profiles.createProfile("Linh")
+        val dao = db.profileDao()
+        val create = async {
+            dao.insertUniqueProfile(Profile(displayName = "ĐẶNG", createdAt = 0L))
+        }
+        val rename = async { dao.renameUniqueProfile(profileId, "đặng") }
+
+        val createdId = create.await()
+        val renamed = rename.await()
+        assertEquals(createdId == null, renamed)
+        assertEquals(1, dao.getProfiles().count { it.displayName.equals("Đặng", ignoreCase = true) })
     }
 
     @Test

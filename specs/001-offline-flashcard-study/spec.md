@@ -95,10 +95,12 @@ to verify selection, restoration and isolation (FR-01, FR-02, FR-12).
 | FR-11 | Show reviewed, remembered and forgot counts and rounded recall percentage at completion or confirmed early exit. Use committed grades for Start study and session ratings for Start review. Omit the percentage at zero ratings. Done returns to the originating Set Detail. | BR-13 | US1 |
 | FR-12 | Retain selection, committed edits, deletions and grades after restart. Support a fresh queue after process loss. Start review ratings last for the in-memory session. Warn before exiting a session with unrated cards. | BR-01, BR-06, BR-11, BR-13 | US1, US2, US3 |
 
-**Validation.** Trim profile names and require a nonblank value. Trim set names and require
-1–80 characters. Trim optional descriptions, save whitespace-only as null and accept up to
-500 characters. Trim both card faces and require 1–2,000 characters each. Duplicate names and
-card text are allowed. IDs identify records (BR-01, BR-03, BR-05).
+**Validation.** Trim profile names, require a nonblank value and reject names that match
+another profile after trimming and case-insensitive comparison, including Vietnamese
+letters. A profile can keep its own name or change its capitalization. Trim set names
+and require 1–80 characters. Trim optional descriptions, save whitespace-only as null
+and accept up to 500 characters. Trim both card faces and require 1–2,000 characters each.
+Duplicate set names and card text are allowed. IDs identify records (BR-01, BR-03, BR-05).
 
 **Scheduling.** In Start study, Remembered advances through 1, 3, 7, 14, 30 and 60 calendar
 days and caps at stage 6. Forgot resets to stage 0 and schedules tomorrow. Use the local day of

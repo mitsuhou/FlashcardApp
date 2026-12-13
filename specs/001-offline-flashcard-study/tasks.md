@@ -88,6 +88,10 @@ The user approved T038, T039 and the final Phase 6 checkpoint on 2026-12-07.
 - [X] T038 Run the debug build and all JVM and Android test suites from [quickstart.md](quickstart.md#prepare-and-build). Run device checks exclusively on WayDroid Android 13 (API 33). Check the four-table Room v1 export, merged release manifest, minSdk 24 and core library desugaring. Verify calendar rules on the JVM and schedule persistence after reopen on WayDroid. The user waived the live API 24 calendar smoke. Record results, devices and outstanding issues in `quickstart.md` (NFR-02, NFR-06, NFR-07, NFR-09).
 - [X] T039 Run the [offline walkthrough](quickstart.md#offline-course-demo) on a clean installation and record SC-01–SC-06 results in `quickstart.md`. Verify profile isolation, editing, grading, summary, restart, deletion, rotation and reachable controls at 100% and 130% font scale in portrait and landscape. Measure rendered contrast and touch targets and record approval of the final checkpoint (NFR-01, NFR-03–NFR-05, NFR-09).
 
+## Post-MVP profile management refinement
+
+- [ ] T040 Reject trimmed case-insensitive duplicate display names when creating or renaming profiles. Validate in the profile forms and enforce the rule in Room transactions with schema v1. Keep case-only self-renames and saved form drafts. Verify the build, JVM tests and connected device tests. Leave this task open until implementation approval (FR-01, BR-01, NFR-04).
+
 ## Dependencies and approvals
 
 Complete phases and tasks in ID order. Before code, explain the approach and the applicable

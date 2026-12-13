@@ -15,7 +15,7 @@ Version 3.0 — business rules for the solo MVP. Requirement IDs refer to the
 
 | ID | Rule | Related |
 | --- | --- | --- |
-| BR-01 | Trim the profile display name and require a nonblank value. Resolve the saved profile ID against Room. A valid selection opens Set List. With zero profiles, show creation. With profiles but no valid selection, including after deleting the active profile, show the selector and require an explicit choice even for one survivor. A failed storage read offers retry. | FR-01 |
+| BR-01 | Trim the profile display name and require a nonblank value. When creating or renaming a profile, reject names that match another profile after trimming and case-insensitive comparison, including Vietnamese letters. A profile may keep its own name or change its capitalization. Resolve the saved profile ID against Room. A valid selection opens Set List. With zero profiles, show creation. With profiles but no valid selection, including after deleting the active profile, show the selector and require an explicit choice even for one survivor. A failed storage read offers retry. | FR-01 |
 | BR-02 | Every owned operation uses the profileId selected when it starts. Verify ownership in repositories and DAOs. Switching clears the old navigation stack, drafts, session and displayed data and cancels old UI observations. An in-flight operation may finish only for its original owner. Its result cannot appear in the new profile. | FR-02 |
 | BR-03 | Trim set names and require 1–80 characters. Trim the optional description and save a blank result as null. A nonblank trimmed description may contain up to 500 characters. Duplicate set names are allowed and IDs identify records. | FR-04 |
 | BR-04 | Removed / Out of scope in v3.0 | FR-03 |

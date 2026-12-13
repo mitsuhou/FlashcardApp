@@ -3,6 +3,7 @@ package com.example.flashcardapp.ui.profile
 import androidx.activity.ComponentActivity
 import androidx.annotation.StringRes
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasSetTextAction
@@ -14,6 +15,7 @@ import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextReplacement
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
@@ -106,6 +108,35 @@ class ProfileNavigationTest {
         text(R.string.profile_select).performClick()
         val profileId = runBlocking { repository.observeProfiles().first().single().id }
         assertSetList("Linh", profileId)
+    }
+
+    @Test
+    fun nameFormsDisableDuplicatesAndAllowCaseOnlyRename() {
+        runBlocking {
+            repository.createProfile("An")
+            repository.createProfile("Đặng")
+        }
+        showNavHost()
+        waitForText("An")
+        val nameField = composeTestRule.onNode(hasSetTextAction())
+        val duplicateMessage = text(R.string.profile_duplicate_name)
+
+        text(R.string.profile_create).performClick()
+        nameField.performTextInput("  đẶNG ")
+        duplicateMessage.assertIsDisplayed()
+        text(R.string.profile_create).assertIsNotEnabled()
+        text(R.string.profile_cancel).performClick()
+
+        composeTestRule.onAllNodesWithText(string(R.string.profile_rename)).onFirst().performClick()
+        nameField.performTextReplacement("  ĐẶNG ")
+        duplicateMessage.assertIsDisplayed()
+        text(R.string.profile_save_name).assertIsNotEnabled()
+
+        nameField.performTextReplacement("AN")
+        duplicateMessage.assertDoesNotExist()
+        text(R.string.profile_save_name).assertIsEnabled().performClick()
+        waitForText(string(R.string.profile_renamed))
+        composeTestRule.onNodeWithText("AN").assertIsDisplayed()
     }
 
     @Test

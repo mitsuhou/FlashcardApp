@@ -7,6 +7,7 @@
     <string name="profile_empty">Create a profile to save your study sets and progress on this device.</string>
     <string name="profile_choose">Select a profile to open its study sets.</string>
     <string name="profile_name">Profile name</string>
+    <string name="profile_duplicate_name">A profile with this name already exists.</string>
     <string name="profile_active">Active profile</string>
     <string name="profile_create">Create profile</string>
     <string name="profile_select">Select</string>
